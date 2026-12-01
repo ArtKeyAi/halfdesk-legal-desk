@@ -1,20 +1,22 @@
-# Legal desk
+# Legal Desk (project)
 
-An AI Suite for Dashagent, the desktop app that runs suites on your own agents. It keeps a small sales pipeline, qualifies new leads, scores
-them and drafts follow-ups that wait for your approval. Replace this paragraph with what your suite does.
+The AI Suite is in `suite/`: what it does, setup, keys and costs are in [suite/README.md](suite/README.md).
 
-The suite is in `suite/`. Everything at the top (this file, `AGENTS.md`, `package.json`) is for building it.
+This folder holds what's needed to build it:
 
-## Three commands
+| Path | What |
+|---|---|
+| `suite/` | The AI Suite: what's validated, packed and imported. |
+| `vendor/` | `build.mjs` bundles the npm libraries the scripts use into `suite/scripts/lib/`; `demo.mjs` rebuilds the synthetic demo data; `sample.mjs` the onboarding's sample NDA; `licenses.mjs` the licence files; `adapt-skills.mjs` adapted the copied skills. |
+| `test-sink/smtp-sink.mjs` | A fake mail server on 127.0.0.1:9640 for testing the `send-email` gate. Saves messages, delivers nothing. |
+| `PLAN.md`, `DECISIONS.md`, `STATUS.md` | The plan, the decisions made along the way, and where things stand. |
+| `THIRD_PARTY.md`, `third_party/` | What was copied or bundled from where, and the licence texts. |
 
 ```sh
-npm install                  # once: installs the dashagent CLI
-npx dashagent validate       # checks the suite the way the app will
-npx dashagent dev            # the dashboard on a local page, live, on sample data
+npm install                       # the dashagent CLI
+npx dashagent validate            # check it the way the app will
+npx dashagent dev --port 9641     # the dashboard on demo, empty or worst data
+cd vendor && npm install --ignore-scripts && node build.mjs && cd ..   # rebuild the bundles
+node vendor/demo.mjs              # rebuild the demo data
+npx dashagent pack                # the .dsuite (no data, no keys)
 ```
-
-Then `npx dashagent open` opens it in the Dashagent app with developer mode, and `npx dashagent pack` writes a
-`.dsuite` file you can share. `npx dashagent docs` prints all the docs.
-
-Building it with a coding agent (Claude Code, Codex, OpenCode, Antigravity)? Ask it for what you want: `AGENTS.md`
-and the `dashagent-suite` skill teach it the rest.
