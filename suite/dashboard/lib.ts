@@ -1,5 +1,5 @@
 // Shared helpers for Legal Desk's pages: row fields, dates, money and the organisation's profile.
-import { formatMoney, useDocument, type InputValue, type RecordRow } from '@dashagent/dashboard';
+import { formatMoney, useDocument, useFiles, type InputValue, type RecordRow } from '@dashagent/dashboard';
 
 export const text = (row: RecordRow | undefined, key: string): string => {
   const value = row?.fields[key];
@@ -99,9 +99,13 @@ export const PROFILE_PATH = 'desk/profile.md';
 
 /** The profile, `null` while there is none (first run), `undefined` while loading. */
 export function useProfile(): { profile: Profile | null | undefined; body: string; error: string | null } {
-  const doc = useDocument(PROFILE_PATH);
-  if (doc.loading && doc.data === undefined) return { profile: undefined, body: '', error: null };
-  if (!doc.data) return { profile: null, body: '', error: doc.error && !/no "|there is no|not found|doesn't exist|ENOENT/i.test(doc.error) ? doc.error : null };
+  // Look for the file first: reading one that isn't there yet (the first run) would be a failed call.
+  const listing = useFiles('desk/*.md');
+  const exists = listing.data?.some((file) => file.path === PROFILE_PATH) ?? false;
+  const doc = useDocument(exists ? PROFILE_PATH : null);
+  if (listing.data === undefined) return { profile: undefined, body: '', error: listing.error };
+  if (!exists) return { profile: null, body: '', error: null };
+  if (doc.data === undefined) return { profile: undefined, body: '', error: doc.error };
   return { profile: (doc.data.fields ?? {}) as Profile, body: doc.data.body ?? '', error: null };
 }
 
