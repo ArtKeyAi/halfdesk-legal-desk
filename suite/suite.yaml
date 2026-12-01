@@ -1,51 +1,396 @@
-# The AI Suite: what Dashagent imports, runs and shows. "npx dashagent docs reference" describes every key.
-# Synthetic: the sample leads in data/ are made up, and nothing here reaches a real service (the send action writes
-# its message to outbox/ instead of sending it).
-name: Legal desk
-description: Keeps a small sales pipeline. Qualifies new leads, scores them, and drafts follow-ups that wait for your approval.
-version: 0.1.0
+# Legal Desk: an in-house legal workspace. "npx dashagent docs reference" describes every key.
+# Contracts stay in this folder. Scripts never use the network, except send-email, which waits for a person's approval.
+# The demo data (data/, contracts/, compliance/, requests/, reminders/, briefs/, desk/, inbox/) is made up and never ships.
+name: Legal Desk
+description: Your in-house legal desk. Files contracts and reads their terms, reviews them against your playbook, triages NDAs, writes tracked-changes redlines, drafts from templates and keeps renewals on time.
+version: 1.0.0
+author: Dashagent
+license: Apache-2.0
+minTier: standard
+
+keys:
+  SMTP_HOST:
+    title: Mail server
+    description: Your outgoing mail server, such as smtp.fastmail.com. Only used to email redlines, contracts and the reminder digest, each after your approval.
+    required: false
+    secret: false
+  SMTP_PORT:
+    title: Mail server port
+    description: Usually 587 (STARTTLS) or 465 (TLS).
+    required: false
+    secret: false
+  SMTP_FROM:
+    title: Send from
+    description: The address emails come from, such as legal@yourcompany.com.
+    required: false
+    secret: false
+  SMTP_USER:
+    title: Mail user name
+    description: The user name for the mail server. Only the send-email action gets it, after its approval.
+    required: false
+  SMTP_PASS:
+    title: Mail password
+    description: The password or app password for the mail server. Only the send-email action gets it, after its approval.
+    required: false
+
+requirements:
+  notes: Reads DOCX and PDF files on this computer. Scanned PDFs without a text layer can't be read; run them through OCR first. Emailing is optional and needs a mail server.
+
+parameters:
+  negotiation:
+    type: choice
+    title: Negotiation style
+    description: How hard redlines push back.
+    options: [balanced, firm, accommodating]
+    default: balanced
+  comments:
+    type: choice
+    title: Comment style
+    description: How the comments in a redline read to the other side.
+    options: [plain English, formal]
+    default: plain English
+  depth:
+    type: choice
+    title: Review depth
+    description: Key clauses only, or every clause.
+    options: [key clauses, every clause]
+    default: key clauses
 
 collections:
-  leads:
-    title: Leads
-    description: One row per company you're talking to.
-    key: company
+  contracts:
+    title: Contracts
+    description: One row per contract, from received to signed and renewed.
+    key: id
     fields:
-      company: { type: text, title: Company, required: true }
-      contact: { type: text, title: Contact }
-      stage: { type: choice, title: Stage, options: [new, qualified, contacted, won, lost], default: new }
-      value: { type: number, title: Deal value (USD) }
-      score: { type: number, title: Score }
+      id: { type: text, title: Id, required: true }
+      title: { type: text, title: Title }
+      counterparty: { type: text, title: Counterparty }
+      kind: { type: choice, title: Type, options: [nda, msa, saas, services, dpa, order form, employment, contractor, lease, license, partnership, other], default: other }
+      side: { type: choice, title: We are, options: [customer, vendor, mutual, employer, licensee, licensor, other], default: other }
+      status: { type: choice, title: Status, options: [new, extracted, in review, reviewed, negotiating, signed, active, expired, terminated, declined, draft], default: new }
+      risk: { type: choice, title: Risk, options: [low, medium, high, critical] }
+      value: { type: number, title: Value }
+      currency: { type: text, title: Currency, default: USD }
+      effective: { type: text, title: Effective, description: 'The start date, as YYYY-MM-DD.' }
+      end: { type: text, title: Ends, description: 'The end of the current term, as YYYY-MM-DD.' }
+      term: { type: text, title: Term, description: 'Such as "12 months".' }
+      autoRenew: { type: toggle, title: Auto-renews, default: false }
+      renewalTerm: { type: text, title: Renews for }
+      noticeDays: { type: number, title: Notice (days), description: 'Days of notice needed to stop a renewal or to terminate.' }
+      noticeBy: { type: text, title: Notice by, description: 'The last day to give notice of non-renewal, as YYYY-MM-DD.' }
+      governingLaw: { type: text, title: Governing law }
+      parties: { type: text, title: Parties }
+      tags: { type: text, title: Tags, description: 'Comma-separated.' }
+      source: { type: choice, title: Source, options: [docx, pdf, template], default: docx }
+      file: { type: text, title: File, description: "The original, under contracts/<id>/." }
+      versions: { type: number, title: Versions, default: 1 }
+      summary: { type: longText, title: Summary }
+      issuesOpen: { type: number, title: Open issues }
+      nda: { type: choice, title: NDA verdict, options: [standard, needs changes, escalate] }
+      matter: { type: text, title: Matter }
+      owner: { type: text, title: Owner }
+  issues:
+    title: Issues
+    description: One row per finding of a review, with the change we ask for.
+    key: id
+    fields:
+      id: { type: text, title: Id, required: true }
+      contract: { type: text, title: Contract, required: true }
+      clause: { type: choice, title: Clause, options: [limitation of liability, indemnification, ip, confidentiality, term and termination, payment, data protection, warranties, governing law, assignment, non-solicit, non-compete, insurance, auto-renewal, other], default: other }
+      severity: { type: choice, title: Severity, options: [acceptable, negotiate, escalate], default: negotiate }
+      title: { type: text, title: Issue }
+      risk: { type: longText, title: Why it matters }
+      current: { type: longText, title: Their text, description: 'Quoted exactly from the contract.' }
+      proposed: { type: longText, title: Our text, description: 'What replaces their text in the redline.' }
+      fallback: { type: longText, title: Fallback }
+      rationale: { type: text, title: Comment, description: 'The comment the redline shows the other side.' }
+      priority: { type: choice, title: Priority, options: [must-have, should-have, nice-to-have], default: should-have }
+      include: { type: toggle, title: In the redline, default: true }
+      status: { type: choice, title: Status, options: [open, accepted, rejected, resolved], default: open }
+      placed: { type: toggle, title: Placed in the redline }
+  obligations:
+    title: Obligations
+    description: Deadlines and duties a contract creates.
+    key: id
+    fields:
+      id: { type: text, title: Id, required: true }
+      contract: { type: text, title: Contract }
+      title: { type: text, title: Obligation, required: true }
+      kind: { type: choice, title: Kind, options: [notice, renewal, payment, delivery, reporting, insurance, audit, data return, other], default: other }
+      due: { type: text, title: Due, description: 'As YYYY-MM-DD.' }
+      recurs: { type: choice, title: Repeats, options: [none, monthly, quarterly, yearly], default: none }
+      owner: { type: text, title: Owner }
+      status: { type: choice, title: Status, options: [upcoming, due soon, overdue, done, waived], default: upcoming }
+      source: { type: longText, title: From the contract }
+  positions:
+    title: Playbook
+    description: Your standard position per clause type, which every review checks against.
+    key: clause
+    fields:
+      clause: { type: text, title: Clause, required: true }
+      title: { type: text, title: Title }
+      standard: { type: longText, title: Standard position }
+      acceptable: { type: longText, title: Acceptable range }
+      escalate: { type: longText, title: Escalate when }
+      preferred: { type: longText, title: Preferred language }
+      fallback: { type: longText, title: Fallback language }
+      priority: { type: choice, title: Priority, options: [must-have, should-have, nice-to-have], default: should-have }
+      appliesTo: { type: text, title: Applies to }
+  requests:
+    title: Requests
+    description: What the team asks of legal.
+    key: id
+    fields:
+      id: { type: text, title: Id, required: true }
+      title: { type: text, title: Request, required: true }
+      requester: { type: text, title: From }
+      team: { type: text, title: Team }
+      kind: { type: choice, title: Kind, options: [contract review, nda, new contract, advice, compliance, dispute, other], default: other }
+      priority: { type: choice, title: Priority, options: [low, normal, high, urgent], default: normal }
+      due: { type: text, title: Due, description: 'As YYYY-MM-DD.' }
+      status: { type: choice, title: Status, options: [new, triaged, in progress, waiting, done, declined], default: new }
+      approval: { type: choice, title: Approval, options: [not needed, pending, approved, rejected], default: not needed }
+      approver: { type: text, title: Approver }
+      contract: { type: text, title: Contract }
+      matter: { type: text, title: Matter }
       notes: { type: longText, title: Notes }
+  matters:
+    title: Matters
+    description: Files of related work, such as a client, a deal or a dispute.
+    key: id
+    fields:
+      id: { type: text, title: Id, required: true }
+      name: { type: text, title: Matter, required: true }
+      kind: { type: choice, title: Kind, options: [commercial, employment, ip, privacy, dispute, corporate, regulatory], default: commercial }
+      status: { type: choice, title: Status, options: [open, on hold, closed], default: open }
+      client: { type: text, title: Client or team }
+      owner: { type: text, title: Owner }
+      opened: { type: text, title: Opened }
+      nextStep: { type: text, title: Next step }
+
+bundles:
+  contracts:
+    title: Contract files
+    description: One folder per contract, with the original, its text, key terms, review and redlines.
+    path: contracts/{id}
+    primary: terms.md
+    collection: contracts
+    parts:
+      - { file: 'source.*', title: Original }
+      - { file: text.md, title: Text }
+      - { file: terms.md, title: Key terms }
+      - { file: review.md, title: Review, optional: true }
+      - { file: 'redline-*.docx', title: Redline, optional: true }
+      - { file: 'versions/**', title: Versions, optional: true }
+
+outputs: [desk/**, inbox/**, compliance/**, requests/**, reminders/**, briefs/**, outbox/**]
 
 actions:
-  # Quick: runs at once, inline, and shows its result under the button. A quick action can't be gated.
-  score-leads:
-    title: Score leads
-    description: Scores every open lead from its stage and deal value, and saves the score on the lead.
-    run: scripts/score-leads.mjs
-    quick: true
-    timeout: 60
-  # Gated: waits for your approval before it runs, every time.
-  send-follow-up:
-    title: Send follow-up
-    description: Writes a follow-up to the lead and marks the lead contacted.
-    run: scripts/send-follow-up.mjs
-    args: ['{{inputs.company}}']
+  add-contract:
+    title: Add contract
+    description: Files a document from the inbox into the repository, reads its text, and fills in the dates and terms it can find without an agent.
+    run: scripts/add-contract.mjs
+    args: ['--file', '{{inputs.file}}', '--contract', '{{inputs.contract}}']
     inputs:
-      company: { type: text, title: Company, required: true }
-    gate: { kind: send, label: Send the follow-up to the lead }
+      file: { type: text, title: File, description: 'A DOCX or PDF in inbox/, such as inbox/acme-nda.docx.', required: true }
+      contract: { type: text, title: New version of, description: "Leave empty for a new contract. A contract's id adds the file as its next version." }
+    timeout: 180
+  make-redline:
+    title: Make redline
+    description: Writes the review's changes into the contract as tracked changes with comments, as a Word file.
+    run: scripts/make-redline.mjs
+    args: ['--contract', '{{inputs.contract}}']
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+    timeout: 180
+  compare-versions:
+    title: Compare versions
+    description: Shows what changed between two versions of a contract, as a Word file with tracked changes and a change list.
+    run: scripts/compare-versions.mjs
+    args: ['--contract', '{{inputs.contract}}', '--older', '{{inputs.older}}', '--newer', '{{inputs.newer}}']
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+      older: { type: text, title: Older version, description: "A file in the contract's folder. Empty: the one before the newest." }
+      newer: { type: text, title: Newer version, description: "A file in the contract's folder. Empty: the newest." }
+    timeout: 180
+  generate-draft:
+    title: Generate draft
+    description: Fills a template with your answers and saves the first draft as a contract, in Markdown and Word.
+    run: scripts/generate-draft.mjs
+    args: ['--template', '{{inputs.template}}', '--answers', '{{inputs.answers}}', '--contract', '{{inputs.contract}}', '--file', '{{inputs.file}}']
+    inputs:
+      template: { type: text, title: Template, description: 'A template id, such as mutual-nda. Leave empty to re-render a contract.' }
+      answers: { type: text, title: Answers, description: 'A JSON file under inbox/ with the intake answers.' }
+      contract: { type: text, title: Contract, description: "Re-render this contract's Markdown to Word instead of drafting a new one." }
+      file: { type: text, title: File, description: "With a contract: which Markdown file in its folder, such as notice-non-renewal.md. Default: draft.md." }
+    timeout: 120
+  scan-deadlines:
+    title: Check deadlines
+    description: Works out notice dates, marks obligations due soon or overdue, and writes today's reminder digest.
+    run: scripts/scan-deadlines.mjs
+    args: ['--days', '{{inputs.days}}']
+    inputs:
+      days: { type: number, title: Look ahead (days), default: 60 }
+    timeout: 60
+  check-email:
+    title: Check email settings
+    description: Says which email settings are set up, never their values.
+    run: scripts/check-email.mjs
+    quick: true
+    timeout: 20
+  send-email:
+    title: Send email
+    description: Emails a redline, a contract or the reminder digest, with the file attached.
+    run: scripts/send-email.mjs
+    args: ['--to', '{{inputs.to}}', '--subject', '{{inputs.subject}}', '--body', '{{inputs.body}}', '--attach', '{{inputs.attach}}']
+    inputs:
+      to: { type: text, title: To, required: true }
+      subject: { type: text, title: Subject, required: true }
+      body: { type: longText, title: Message, required: true }
+      attach: { type: text, title: Attachment, description: 'A file in the suite folder, such as contracts/acme-msa/redline-1.docx.' }
+    gate: { kind: send, label: Send the email and its attachment outside your computer }
+    keys: [SMTP_USER, SMTP_PASS]
+    timeout: 60
+  remove-contract:
+    title: Remove contract
+    description: Deletes a contract's folder, its issues and obligations, and its row.
+    run: scripts/remove-contract.mjs
+    args: ['--contract', '{{inputs.contract}}']
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+    gate: { kind: delete, label: Delete the contract and its files for good }
     timeout: 60
 
 workflows:
-  # A saved task: the orchestrator follows these instructions. The default run is AGENTS.md, the SOP.
-  qualify:
-    title: Qualify new leads
-    description: Reads each new lead, notes whether it fits, and moves it to qualified or lost. Then scores them.
+  extract-terms:
+    title: Read key terms
+    description: Reads a contract and fills in its parties, dates, value, renewal, governing law, key clauses and obligations.
+    inputs:
+      contract: { type: text, title: Contract, description: "The contract's id.", required: true }
     instructions: >-
-      For each lead in the leads collection whose stage is new, write one line in its notes on whether it fits (a
-      named contact and a deal value of at least 5,000 USD), and set its stage to qualified or lost. Then run the
-      score-leads action.
-
-# Files the actions write: not part of the package, like data/.
-outputs: [outbox/**]
+      Use the extract-terms skill on the contract in the inputs: read contracts/<contract>/text.md, write
+      contracts/<contract>/terms.md, update the contract's row (status extracted) and add its obligations to the
+      obligations collection.
+    tier: fast
+    maxTurns: 20
+  review-contract:
+    title: Review contract
+    description: Reviews a contract against your playbook, records each issue with our wording and a fallback, and writes the redline.
+    inputs:
+      contract: { type: text, title: Contract, description: "The contract's id.", required: true }
+      side: { type: choice, title: We are, options: [from the profile, customer, vendor, mutual, employer, licensee, licensor], default: from the profile }
+      focus: { type: text, title: Focus, description: 'Anything to look at closely, such as "data protection" or "we need to exit early".' }
+    instructions: >-
+      Use the review-contract skill on the contract in the inputs, with the playbook in the positions collection, the
+      legal-risk-assessment skill for severity and the redline-plan skill for the wording of each change. Write
+      contracts/<contract>/review.md, add one row per finding to the issues collection, and update the contract's row
+      (status reviewed, risk, issuesOpen). If the contract has no terms.md yet, use the extract-terms skill first.
+      Then run the make-redline action for the contract, and end with one line on the risk and the top issue.
+    tier: strong
+    maxTurns: 40
+  triage-nda:
+    title: Triage NDA
+    description: Says whether an NDA is standard or not, and exactly what to change.
+    inputs:
+      contract: { type: text, title: NDA, description: "The contract's id.", required: true }
+    instructions: >-
+      Use the triage-nda skill on the contract in the inputs, with the confidentiality and nda positions in the
+      positions collection. Write contracts/<contract>/nda-triage.md, set the contract's nda verdict, kind nda and
+      status reviewed, and add an issues row for each change to make. If there are changes, run the make-redline
+      action for the contract.
+    tier: standard
+    maxTurns: 30
+  review-changes:
+    title: Review their changes
+    description: Checks the other side's new version against our last redline and the playbook.
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+    instructions: >-
+      Run the compare-versions action for the contract (newest against the one before). Then use the review-contract
+      skill on what changed only: for each change, say whether they accepted our redline, countered, or added
+      something new, and whether it is within the playbook. Update the issues rows (accepted, rejected or still open),
+      add rows for new problems, and write contracts/<contract>/changes-review.md.
+    tier: strong
+    maxTurns: 40
+  prep-negotiation:
+    title: Prep negotiation
+    description: A one-page brief for the negotiation call, with our asks, trades and walk-away points.
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+    instructions: >-
+      Use the meeting-briefing skill to write contracts/<contract>/negotiation-brief.md from the contract's review,
+      its open issues and the playbook: what we ask for first, what we can trade, our walk-away points, and the
+      questions to raise.
+    tier: standard
+    maxTurns: 20
+  tailor-draft:
+    title: Tailor draft
+    description: Adjusts a template draft to the deal, then renders it to Word again.
+    inputs:
+      contract: { type: text, title: Draft, required: true }
+      changes: { type: longText, title: What to adjust, description: 'Such as "add a non-solicit for 12 months" or "make it one-way, we disclose".', required: true }
+    instructions: >-
+      Use the draft-from-template skill to edit contracts/<contract>/draft.md as asked, keeping the playbook's
+      positions, then run the generate-draft action with contract set to the contract to render the Word file again.
+    tier: standard
+    maxTurns: 20
+  draft-notice:
+    title: Draft notice
+    description: Drafts the notice of non-renewal or termination for a contract, with the date it must arrive by.
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+      kind: { type: choice, title: Notice, options: [non-renewal, termination], default: non-renewal }
+    instructions: >-
+      Use the draft-from-template skill with templates/notice-of-non-renewal.md (or notice-of-termination.md) to draft
+      the notice for the contract in the inputs, from its row and terms.md: the parties, the agreement's name and
+      date, the notice clause, and the date it must arrive by. Write contracts/<contract>/notice-<kind>.md, then run
+      generate-draft with contract set to the contract and template set to the notice template.
+    tier: standard
+    maxTurns: 20
+  run-checklist:
+    title: Run compliance check
+    description: Checks a document against a compliance checklist, item by item, and lists the gaps.
+    inputs:
+      checklist: { type: text, title: Checklist, description: 'A checklist id from checklists/, such as dpa-gdpr-article-28.', required: true }
+      document: { type: text, title: Document, description: "A contract's id, or a file in the suite folder, such as inbox/privacy-policy.md.", required: true }
+    instructions: >-
+      Use the compliance-check skill with checklists/<checklist>.md on the document in the inputs (a contract id means
+      contracts/<id>/text.md). Write compliance/<date>-<checklist>-<document>.md with frontmatter (title, checklist,
+      document, jurisdiction, passed, total, gaps, date) and one line per item: met, partly met or missing, the quote
+      that shows it, and the fix.
+    tier: standard
+    maxTurns: 25
+  triage-request:
+    title: Triage request
+    description: Sorts a request from the team, sets its priority and next step, and drafts the reply.
+    inputs:
+      request: { type: text, title: Request, description: "The request's id.", required: true }
+    instructions: >-
+      Use the legal-response skill on the request in the inputs: set its kind, priority, status triaged and approval
+      (pending when it needs a sign-off), and write requests/<request>.md with the next step and a draft reply to the
+      requester. Link the contract when the request names one in the contracts collection.
+    tier: fast
+    maxTurns: 15
+  share-redline:
+    title: Email redline
+    description: Writes a short cover note and emails the latest redline to the other side, after your approval.
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+      to: { type: text, title: To, required: true }
+      note: { type: longText, title: Anything to add }
+    instructions: >-
+      Write a short, courteous cover email for the contract's newest redline-*.docx in contracts/<contract>/: what we
+      changed and why, in a few bullet points from the included issues, plus the note in the inputs. Then run the
+      send-email action with to, a clear subject, that body, and attach set to the redline's path. The action waits
+      for the user's approval: don't send any other way.
+    tier: standard
+    maxTurns: 15
+  weekly-brief:
+    title: Weekly brief
+    description: "The week ahead for legal: deadlines, renewals, risky contracts and open requests."
+    instructions: >-
+      Use the brief skill with the collections only (contracts, issues, obligations, requests): write
+      briefs/<date>.md with what is due in the next 14 days, renewals whose notice date is within 60 days, high-risk
+      contracts with open issues, and requests waiting on legal, each with one suggested next step.
+    tier: standard
+    maxTurns: 15
