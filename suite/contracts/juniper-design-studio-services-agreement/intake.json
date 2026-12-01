@@ -1,0 +1,25 @@
+{
+  "template": "services-agreement",
+  "answers": {
+    "counterparty": "Juniper Design Studio LLC",
+    "counterparty_address": "88 SE Ash Street, Portland, Oregon",
+    "counterparty_signatory": "Ines Calder, Principal",
+    "scope": "redesign the retail bag range and the café menus, delivering print-ready files for eight bag designs and three menu boards by 31 March 2027",
+    "effective_date": "2026-12-07",
+    "fees": "18,500",
+    "currency": "USD",
+    "fee_basis": "in total",
+    "billing": "50% at signing and 50% on completion",
+    "net_days": "30",
+    "cap_months": "12",
+    "confidentiality_years": "3",
+    "non_solicit": false,
+    "governing_law": "the State of Oregon",
+    "our_signatory": "Dana Whitfield",
+    "our_title": "Head of Operations",
+    "today_long": "December 1, 2026",
+    "our_company": "Harbor & Pine Coffee Co.",
+    "today": "2026-12-01",
+    "effective_date_long": "December 7, 2026"
+  }
+}

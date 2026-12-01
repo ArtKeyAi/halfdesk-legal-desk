@@ -5,7 +5,7 @@
 // With --contract, the file becomes that contract's next version. No network, no agent.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { args, change, done, fail, frontmatter, inside, kindOf, listFiles, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
+import { args, change, companyName, done, fail, frontmatter, inside, kindOf, listFiles, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
 import { quickTerms } from './lib/terms.mjs';
 
 const MAX_BYTES = 25_000_000;
@@ -71,7 +71,7 @@ const found = scanned ? {} : quickTerms(doc.paragraphs, { ours: me.company ?? ''
 if (!id) {
   const taken = new Set([...contracts.map((row) => row.id), ...listFiles('contracts').map((path) => path.split('/')[1])]);
   // "Fernhill Analytics, Inc." and an MSA → fernhill-analytics-msa; no counterparty → the file's name.
-  const company = found.counterparty?.replace(/,?\s+(inc|llc|ltd|limited|gmbh|corp|corporation|co|plc|bv|sa)\.?$/i, '');
+  const company = found.counterparty ? companyName(found.counterparty) : null;
   const base = slug(company ? `${company} ${found.kind && found.kind !== 'other' ? found.kind : ''}` : name.replace(/\.[^.]+$/, ''));
   id = unique(base, taken);
 }

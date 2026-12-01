@@ -67,7 +67,7 @@ function parties(text) {
   const first = cleanParty(m[1].replace(/^:\s*/, ''));
   const rest = preamble.slice((m.index ?? 0) + m[0].length);
   const second = rest.match(/\band\s+(?!its\b|their\b)([A-Z][^()]{2,120}?)(?:\s*\(|,\s+(?:a|an)\s|,\s+with\b|\.\s)/);
-  return [first, second ? cleanParty(second[1]) : null].filter((name) => name && name.length >= 3 && name.length <= 100 && /[A-Za-z]/.test(name) && !/[{}[]:]|_/.test(name));
+  return [first, second ? cleanParty(second[1]) : null].filter((name) => name && name.length >= 3 && name.length <= 100 && /[A-Za-z]/.test(name) && !/[{}[\]:_]/.test(name));
 }
 
 /** The largest amount the contract names, with its currency. */
@@ -95,9 +95,11 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
   const out = {};
   const heading = paragraphs.find((p) => p.trim().length > 3 && p.trim().length < 90 && !/^(page|confidential)\b/i.test(p.trim()));
   if (heading) out.title = titleCase(plain(heading)).replace(/\.$/, '');
-  for (const [kind, pattern] of KINDS) {
-    if (pattern.test(`${out.title ?? ''}\n${text.slice(0, 4000)}`)) {
-      out.kind = kind;
+  // The title decides first; the opening text only when the title says nothing.
+  for (const source of [out.title ?? '', text.slice(0, 1500)]) {
+    const hit = KINDS.find(([, pattern]) => pattern.test(source));
+    if (hit) {
+      out.kind = hit[0];
       break;
     }
   }
@@ -128,12 +130,12 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
   const endDate = text.match(new RegExp(`(?:expires?|terminates?|ends?|until|through)\\s+(?:on\\s+)?(${DATE})`, 'i'));
   if (!out.end && endDate) out.end = isoDate(endDate[1]) ?? undefined;
 
-  if (/automatically renew|auto-?renew|shall renew for (?:successive|additional)|will renew for (?:successive|additional)|renew(?:s|ed)? automatically/i.test(text)) {
+  if (/(?:shall|will|does) not (?:automatically )?renew|not renew automatically|no automatic renewal|without automatic renewal/i.test(text)) {
+    out.autoRenew = false;
+  } else if (/automatically renew|auto-?renew|shall renew for (?:successive|additional)|will renew for (?:successive|additional)|renew(?:s|ed)? automatically/i.test(text)) {
     out.autoRenew = true;
     const renewal = text.match(/(?:successive|additional|further)\s+((?:\w+(?:-\w+)?\s*\(\d+\)|\d+|one|two|three|twelve)[- ]\s*(?:years?|months?))/i) ?? text.match(/renew[^.]{0,60}?for\s+((?:a|an|one|\d+)\s+(?:additional\s+)?(?:year|month)s?)/i);
     if (renewal) out.renewalTerm = renewal[1].replace(/\s+/g, ' ').replace(/^(\w+)\s*\((\d+)\)/, '$2').replace(/^an? (additional )?/i, '1 ').trim();
-  } else if (/shall not (?:automatically )?renew|no automatic renewal/i.test(text)) {
-    out.autoRenew = false;
   }
 
   const notice =
@@ -147,7 +149,7 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
   if (out.end && out.noticeDays) out.noticeBy = addDays(out.end, -out.noticeDays);
 
   const law = text.match(/governed by(?:,? and (?:shall be )?construed (?:in accordance with|under),?)?\s+the (?:internal )?laws? of\s+(?:the\s+)?((?:State|Commonwealth|Province) of\s+)?([A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3})/);
-  if (law) out.governingLaw = law[2].replace(/\s+(Without|And|Excluding|Except)\b.*$/, '').trim();
+  if (law) out.governingLaw = law[2].replace(/\s+(Without|And|Excluding|Except)\b.*$/, '').replace(/[.,;]+$/, '').trim();
 
   const amount = money(text);
   if (amount && amount.value >= 100) {

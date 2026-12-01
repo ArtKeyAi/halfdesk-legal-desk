@@ -93,6 +93,9 @@ export function slug(text, max = 48) {
   return base || 'contract';
 }
 
+/** A company's name without its legal form: "Fernhill Analytics, Inc." → "Fernhill Analytics". */
+export const companyName = (name) => String(name ?? '').replace(/,?\s+(inc|llc|llp|lp|ltd|limited|gmbh|corp|corporation|co|plc|bv|sa|ag|pty)\.?$/i, '').trim();
+
 /** `base`, or `base-2`, `base-3`… whichever isn't taken. */
 export function unique(base, taken) {
   if (!taken.has(base)) return base;
@@ -240,7 +243,7 @@ export async function readDocument(path) {
   }
   if (kind === 'pdf') {
     const { extractText, getDocumentProxy } = await pdf();
-    const proxy = await getDocumentProxy(new Uint8Array(bytes), { isEvalSupported: false, disableFontFace: true, useSystemFonts: false });
+    const proxy = await getDocumentProxy(new Uint8Array(bytes), { isEvalSupported: false, disableFontFace: true, useSystemFonts: false, verbosity: 0 });
     const { totalPages, text } = await extractText(proxy, { mergePages: false });
     const pages = Array.isArray(text) ? text : [text];
     const paragraphs = pages.flatMap(pdfParagraphs);

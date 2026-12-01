@@ -1,0 +1,68 @@
+{
+  "contract": "northwind-logistics-nda",
+  "title": "Mutual Non-Disclosure Agreement",
+  "counterparty": "Northwind Logistics LLC",
+  "file": "contracts/northwind-logistics-nda/redline-1.docx",
+  "date": "2026-12-01",
+  "author": "Harbor & Pine Coffee Co. (Legal Desk)",
+  "rebuilt": false,
+  "placed": 5,
+  "missed": 0,
+  "changes": [
+    {
+      "issue": "northwind-logistics-nda--1",
+      "clause": "non-solicit",
+      "severity": "escalate",
+      "title": "Non-solicit of staff and customers",
+      "before": "For a period of twenty-four (24) months, neither Party shall solicit, hire or engage any employee or customer of the other Party.",
+      "after": "",
+      "comment": "A non-solicitation covenant is not appropriate in an NDA for an initial evaluation; we propose removing it.",
+      "placed": true,
+      "why": ""
+    },
+    {
+      "issue": "northwind-logistics-nda--2",
+      "clause": "other",
+      "severity": "escalate",
+      "title": "Liquidated damages of $50,000",
+      "before": "The receiving Party shall pay liquidated damages of USD 50,000 for each breach of this Agreement.",
+      "after": "The disclosing Party may seek injunctive relief in addition to any other remedies available at law.",
+      "comment": "We propose the usual right to seek an injunction instead of fixed damages per breach.",
+      "placed": true,
+      "why": ""
+    },
+    {
+      "issue": "northwind-logistics-nda--3",
+      "clause": "confidentiality",
+      "severity": "negotiate",
+      "title": "No standard exclusions",
+      "before": "means all information disclosed by a Party, whether or not marked confidential, including all information about the Party's business, customers and pricing.",
+      "after": "means information disclosed by a Party that is marked confidential or that a reasonable person would understand to be confidential. It does not include information that is public, already known to the receiving Party, received lawfully from a third party, or independently developed.",
+      "comment": "We propose the standard definition and the four customary exclusions.",
+      "placed": true,
+      "why": ""
+    },
+    {
+      "issue": "northwind-logistics-nda--4",
+      "clause": "confidentiality",
+      "severity": "negotiate",
+      "title": "No disclosure to advisers",
+      "before": "and shall not disclose it to any third party, including its professional advisers, without the disclosing Party's prior written consent.",
+      "after": "and may disclose it only to its employees, contractors and professional advisers who need to know it for the Purpose and are bound by duties of confidentiality.",
+      "comment": "Each Party needs to be able to consult its advisers about the Purpose.",
+      "placed": true,
+      "why": ""
+    },
+    {
+      "issue": "northwind-logistics-nda--5",
+      "clause": "term and termination",
+      "severity": "negotiate",
+      "title": "Five years and obligations forever",
+      "before": "This Agreement remains in effect for five (5) years from its date, and the obligations in section 3 survive indefinitely.",
+      "after": "This Agreement remains in effect for two (2) years from its date, and the obligations in section 3 survive for two (2) years after each disclosure.",
+      "comment": "We propose a two-year term, in line with the short evaluation period.",
+      "placed": true,
+      "why": ""
+    }
+  ]
+}

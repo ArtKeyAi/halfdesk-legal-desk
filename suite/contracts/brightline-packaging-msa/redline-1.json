@@ -1,0 +1,35 @@
+{
+  "contract": "brightline-packaging-msa",
+  "title": "Master Services Agreement",
+  "counterparty": "Brightline Packaging Co.",
+  "file": "contracts/brightline-packaging-msa/redline-1.docx",
+  "date": "2026-12-01",
+  "author": "Harbor & Pine Coffee Co. (Legal Desk)",
+  "rebuilt": false,
+  "placed": 2,
+  "missed": 0,
+  "changes": [
+    {
+      "issue": "brightline-packaging-msa--1",
+      "clause": "ip",
+      "severity": "escalate",
+      "title": "They now keep our artwork",
+      "before": "Supplier shall own all designs and artwork and grants Customer a non-exclusive licence to use them on Supplier-made packaging.",
+      "after": "Customer shall own all designs and artwork created specifically for Customer under this Agreement, upon payment.",
+      "comment": "Our brand artwork must remain ours; we have restored the wording from our first draft.",
+      "placed": true,
+      "why": ""
+    },
+    {
+      "issue": "brightline-packaging-msa--2",
+      "clause": "term and termination",
+      "severity": "negotiate",
+      "title": "Exit fee and 90-day notice",
+      "before": "on ninety (90) days' written notice, subject to payment of an early termination fee equal to the remaining minimum commitment",
+      "after": "on thirty (30) days' written notice",
+      "comment": "We need the flexibility to exit on 30 days' notice, as in our first draft.",
+      "placed": true,
+      "why": ""
+    }
+  ]
+}

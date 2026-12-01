@@ -6,7 +6,7 @@
 //   Word again (draft.md becomes source.docx; any other name keeps its own, such as notice-non-renewal.docx).
 // Templates use {{field}}, {{#if field}}…{{/if}}, {{#if field=value}}…{{/if}} and {{#unless field}}…{{/unless}}.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { args, change, done, fail, frontmatter, inside, listFiles, markdownToDocx, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
+import { args, change, companyName, done, fail, frontmatter, inside, listFiles, markdownToDocx, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
 
 const input = args();
 const rows = records();
@@ -93,7 +93,7 @@ const filled = fill(body, answers);
 const counterparty = answers.counterparty ?? answers.party_name ?? answers.contractor_name ?? answers.employee_name ?? null;
 const title = `${meta.title ?? input.template}${counterparty ? ` with ${counterparty}` : ''}`;
 const taken = new Set([...(rows.contracts ?? []).map((row) => row.id), ...listFiles('contracts').map((path) => path.split('/')[1])]);
-const id = unique(slug(`${counterparty ?? 'draft'} ${input.template}`), taken);
+const id = unique(slug(`${counterparty ? companyName(counterparty) : 'draft'} ${input.template}`), taken);
 const dir = `contracts/${id}`;
 const draft = `${frontmatter({ title, template: input.template, counterparty, generated: today(), status: 'draft' })}\n> ${notice}\n\n${filled}\n`;
 writeText(`${dir}/draft.md`, draft);
