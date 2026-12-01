@@ -44,3 +44,17 @@
     it gets a `THIRD_PARTY.md` entry; nothing in it is changed (it's bundled as is).
 14. **Dates are ISO text** (`YYYY-MM-DD`), since collections have no date type; the dashboard computes "days left"
     from them, and `scan-deadlines` keeps the stored statuses current for agents and schedules.
+15. **The drop zone names the contract when it must chain.** "Review this NDA" and the onboarding's sample add the file
+    with an `id` input (new on `add-contract`), then start Triage NDA once the filing run completes. Other drops let
+    the script name the contract from its counterparty.
+16. **The onboarding's sample NDA ships as base64 text** (`samples/sample-nda.docx.b64`): a dashboard can only copy
+    text files, and `add-contract` decodes `.b64` uploads anyway.
+17. **The daily deadline check is a fast-tier workflow (`deadline-check`) that runs the `scan-deadlines` action**,
+    because the SDK can't propose an action schedule (kit bug, reported). It costs one short agent turn a day, and
+    only once the user switches the schedule on.
+18. **Licence texts ship inside the suite** as `THIRD_PARTY_LICENSES.md`, because the bundles in `scripts/lib/` are
+    redistributed with every `.dsuite`; `third_party/` at the top keeps the original files.
+19. **Redlines and comparisons also write a short `.md` summary** beside the Word file, so the Redlines page can list
+    them with their counts (documents have fields; JSON files don't) and agents can read what was placed.
+20. **Comments in a redline carry only the rationale**, never our fallback or internal risk rating: the other side
+    reads them.

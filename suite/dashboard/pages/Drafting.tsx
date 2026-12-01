@@ -12,6 +12,11 @@ import {
   runAction,
   Section,
   Segmented,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
   Sheet,
   Switch,
   Table,
@@ -267,18 +272,18 @@ export function Drafting() {
           <div className="flex flex-col gap-6">
             {list.length > 1 && (
               <Field id="template-choice" label="Template">
-                <select
-                  id="template-choice"
-                  className="h-8 w-full max-w-xs rounded-sm border border-border bg-bg px-2 text-body text-fg"
-                  value={using.path}
-                  onChange={(event) => setUsing(list.find((file) => file.path === event.target.value) ?? using)}
-                >
-                  {list.map((file) => (
-                    <option key={file.path} value={file.path}>
-                      {meta(file, 'title') || idOf(file)}
-                    </option>
-                  ))}
-                </select>
+                <Select value={using.path} onValueChange={(value) => setUsing(list.find((file) => file.path === value) ?? using)}>
+                  <SelectTrigger id="template-choice" className="w-full max-w-xs">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {list.map((file) => (
+                      <SelectItem key={file.path} value={file.path}>
+                        {meta(file, 'title') || idOf(file)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </Field>
             )}
             <IntakeForm
