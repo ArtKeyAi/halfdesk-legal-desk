@@ -1,0 +1,45 @@
+# Decisions
+
+*Made by the Legal Desk session without asking, as `SUITE-RULES.md` says. Newest last.*
+
+1. **The DOCX engine is safe-docx's** (`@usejunior/docx-core` and `@usejunior/docx-compare`, Apache-2.0), bundled
+   with esbuild into one file, `scripts/lib/docx.mjs`. A spike (2026-12-01) on a generated file and on a real Word
+   file (the Bonterms PSA cover page: tables, split runs) wrote real `w:del`/`w:ins` revisions with anchored Word
+   comments, passed docx-core's `validateDocument`, and reported unplaceable edits one by one. Its compare wrote
+   tracked changes between two versions. Rejected: python-redlines (a .NET binary), Anthropic's `skills/docx` (not
+   open source), SuperDoc (AGPL), the `docx` npm package (writes new documents only, so the counterparty's formatting
+   would be lost).
+2. **Scripts run on the app's own Node, with no install.** The app runs `.mjs` actions with its own Node and skips
+   `node_modules`, so libraries are vendored as two bundled files (docx about 1.1 MB, PDF about 1.7 MB, both under the
+   5 MB file limit). No Python, no uv, nothing for the user to install.
+3. **The agent writes the legal reasoning; scripts write the OOXML.** A review writes `issues` rows, each with the
+   counterparty's exact text and our replacement. `make-redline` places them as tracked changes. Edits it can't place
+   (text not found, or found twice) are marked on their row and listed, never silently dropped.
+4. **A PDF can still get a redline**, but as a rebuilt plain DOCX of its text (said in the result and the file name).
+   Scanned PDFs without a text layer can't be read; the suite says so and doesn't do OCR.
+5. **Files come in two ways.** The baseline is the `inbox/` folder (Open inbox folder, then Add). The extra is a drop
+   zone on the page: the frame reads the file and writes it to `inbox/` as base64 text (the SDK writes text only, 5
+   MB), and `add-contract` decodes it. If the drop zone doesn't work in the frame, the folder path still does.
+6. **No subagents.** Each workflow is the orchestrator with skills, at a tier that fits: extraction `fast`, review
+   `strong`. Fewer hand-offs, fewer turns, same result.
+7. **The playbook is a collection (`positions`)** so it's edited on the page, not in a file. Pack drops data, so the
+   default ships as `playbook/default.json` and the onboarding writes the rows (adjusted by its five dials) with
+   `upsertRecord`.
+8. **The profile is `desk/profile.md`** (frontmatter), written by the onboarding. `useSuite()` can't read setup
+   answers, and agents read the file too. `setup:` stays empty, so Setup never blocks the first run.
+9. **Only email leaves the machine**, through one `send`-gated action with the SMTP user and password reserved to it.
+   No e-signature integration: "Signed" is set by the user with the signed copy added as a version. Reminders are the
+   Desk and Renewals lists plus a daily `scan-deadlines` schedule the user switches on; emailing the digest is a
+   `send`, so it waits for approval like any other email.
+10. **Removing a contract is a `delete`-gated action**, not a bare file or row delete from the dashboard.
+11. **Templates: our own text, plus CC0 forms.** CC BY 4.0 isn't on the allowed list, so Common Paper's forms and
+    open-agreements' checklists and practice library are out. The Bonterms cover pages (CC0) and GitHub's Balanced
+    Employee IP Agreement (CC0) are in, with attribution. The other templates and all checklists are written for this
+    suite, in plain English, each labelled with its jurisdiction and the date it was checked.
+12. **Anthropic's skills are adapted, not used as is.** They ask the user for context and look for `legal.local.md`.
+    Here, side and context come from the inputs and `desk/profile.md`, the playbook from `positions`, and each skill
+    names the files and rows it writes. They never ask questions.
+13. **pako's licence** ("MIT AND Zlib", inside jszip) is permissive but not on the list; asked the orchestrator
+    (2026-12-01) and proceeding unless told no. Its licence text goes in `third_party/`.
+14. **Dates are ISO text** (`YYYY-MM-DD`), since collections have no date type; the dashboard computes "days left"
+    from them, and `scan-deadlines` keeps the stored statuses current for agents and schedules.
