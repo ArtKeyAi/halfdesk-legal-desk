@@ -205,7 +205,8 @@ function pdfParagraphs(pageText) {
       continue;
     }
     const startsNew = /^(\d+(\.\d+)*\.?|\([a-z0-9]+\)|[A-Z][A-Z &,'-]{3,}$|ARTICLE|SECTION|Schedule|Exhibit)\b/.test(line);
-    if (current && (startsNew || /[.:;]$/.test(current))) {
+    const heading = /^[A-Z0-9][A-Z0-9 &,'().-]{3,}$/.test(current) && current === current.toUpperCase();
+    if (current && (startsNew || heading || /[.:;]$/.test(current))) {
       out.push(current);
       current = line;
     } else {

@@ -37,8 +37,8 @@ const KINDS = [
   ['dpa', /data processing (agreement|addendum)|\bDPA\b/i],
   ['nda', /non-?disclosure|confidentiality agreement|\bNDA\b/i],
   ['order form', /\border form\b/i],
-  ['saas', /software[- ]as[- ]a[- ]service|subscription (agreement|services)|\bSaaS\b|cloud services? agreement/i],
   ['msa', /master (services|service|subscription) agreement|\bMSA\b/i],
+  ['saas', /software[- ]as[- ]a[- ]service|subscription (agreement|services)|\bSaaS\b|cloud services? agreement/i],
   ['employment', /employment (agreement|contract)|offer letter/i],
   ['contractor', /independent contractor|contractor agreement/i],
   ['lease', /\blease\b/i],
@@ -67,7 +67,7 @@ function parties(text) {
   const first = cleanParty(m[1].replace(/^:\s*/, ''));
   const rest = preamble.slice((m.index ?? 0) + m[0].length);
   const second = rest.match(/\band\s+(?!its\b|their\b)([A-Z][^()]{2,120}?)(?:\s*\(|,\s+(?:a|an)\s|,\s+with\b|\.\s)/);
-  return [first, second ? cleanParty(second[1]) : null].filter((name) => name && name.length >= 3 && name.length <= 100 && /[A-Za-z]/.test(name));
+  return [first, second ? cleanParty(second[1]) : null].filter((name) => name && name.length >= 3 && name.length <= 100 && /[A-Za-z]/.test(name) && !/[{}[]:]|_/.test(name));
 }
 
 /** The largest amount the contract names, with its currency. */

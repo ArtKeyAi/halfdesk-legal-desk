@@ -5,7 +5,7 @@
 // With --contract, the file becomes that contract's next version. No network, no agent.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { args, change, done, fail, frontmatter, inside, kindOf, listFiles, posix, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
+import { args, change, done, fail, frontmatter, inside, kindOf, listFiles, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
 import { quickTerms } from './lib/terms.mjs';
 
 const MAX_BYTES = 25_000_000;
@@ -70,7 +70,9 @@ const scanned = kind === 'pdf' && words < 20;
 const found = scanned ? {} : quickTerms(doc.paragraphs, { ours: me.company ?? '', fileName: name });
 if (!id) {
   const taken = new Set([...contracts.map((row) => row.id), ...listFiles('contracts').map((path) => path.split('/')[1])]);
-  const base = slug([found.counterparty, found.kind && found.kind !== 'other' ? found.kind : ''].filter(Boolean).join(' ') || name.replace(/\.[^.]+$/, ''));
+  // "Fernhill Analytics, Inc." and an MSA → fernhill-analytics-msa; no counterparty → the file's name.
+  const company = found.counterparty?.replace(/,?\s+(inc|llc|ltd|limited|gmbh|corp|corporation|co|plc|bv|sa)\.?$/i, '');
+  const base = slug(company ? `${company} ${found.kind && found.kind !== 'other' ? found.kind : ''}` : name.replace(/\.[^.]+$/, ''));
   id = unique(base, taken);
 }
 
@@ -124,7 +126,7 @@ if (!agentTerms) {
 }
 
 // The row: new values only where the row has none (the agent's and the user's edits win).
-const fields = { id, title, source: kind === 'pdf' ? 'pdf' : 'docx', file: posix(`${process.cwd()}/${dir}/source.${kind}`), versions: version };
+const fields = { id, title, source: kind === 'pdf' ? 'pdf' : 'docx', file: `${dir}/source.${kind}`, versions: version };
 const keep = existing ?? {};
 for (const [key, value] of Object.entries(found)) if (keep[key] === undefined || keep[key] === null || keep[key] === '') fields[key] = value;
 if (!existing) fields.status = 'new';

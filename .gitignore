@@ -3,3 +3,5 @@ node_modules/
 *.dsuite
 .test/
 vendor/node_modules/
+test-sink/received/
+test-sink/*.log
