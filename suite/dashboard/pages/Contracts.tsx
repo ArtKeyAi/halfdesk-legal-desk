@@ -108,16 +108,18 @@ export function Contracts() {
         <Filter label="Risk" value={risk} onChange={setRisk} options={['critical', 'high', 'medium', 'low'].map((value) => ({ value, label: sentence(value) }))} />
       </Toolbar>
       {tags.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2" aria-label="Tags">
+        <div className="flex min-w-0 flex-wrap items-center gap-2" aria-label="Tags">
           {tags.map(([item, n]) => (
             <button
               key={item}
               type="button"
               aria-pressed={tag === item}
               onClick={() => setTag(tag === item ? null : item)}
-              className={`rounded-sm border px-2 py-0.5 text-caption transition-colors duration-120 ease-out ${tag === item ? 'border-border-strong bg-bg-emphasis text-fg' : 'border-border bg-bg text-fg-secondary hover:bg-bg-muted'}`}
+              title={item}
+              className={`inline-flex max-w-60 min-w-0 items-center gap-1 rounded-sm border px-2 py-0.5 text-caption transition-colors duration-120 ease-out ${tag === item ? 'border-border-strong bg-bg-emphasis text-fg' : 'border-border bg-bg text-fg-secondary hover:bg-bg-muted'}`}
             >
-              {item} <span className="tabular-nums text-fg-tertiary">{n}</span>
+              <span className="truncate">{item}</span>
+              <span className="shrink-0 tabular-nums text-fg-tertiary">{n}</span>
             </button>
           ))}
         </div>
@@ -138,7 +140,7 @@ export function Contracts() {
             title: 'Counterparty',
             value: (row) => text(row, 'counterparty') || text(row, 'title'),
             render: (row) => (
-              <span className="flex min-w-0 flex-col">
+              <span className="flex min-w-0 max-w-xs flex-col">
                 <span className="truncate text-fg" title={text(row, 'counterparty') || row.id}>
                   {text(row, 'counterparty') || '–'}
                 </span>
@@ -153,8 +155,8 @@ export function Contracts() {
           { key: 'risk', title: 'Risk', width: '140px', value: (row) => ['critical', 'high', 'medium', 'low'].indexOf(text(row, 'risk')), render: (row) => (text(row, 'kind') === 'nda' && text(row, 'nda') ? <Verdict value={text(row, 'nda')} /> : <Risk value={text(row, 'risk')} />) },
           { key: 'value', title: 'Value', numeric: true, width: '120px', value: (row) => num(row, 'value') ?? -1, render: (row) => money(row) },
           { key: 'end', title: 'Ends', width: '120px', value: (row) => text(row, 'end') || '9999', render: (row) => formatDate(text(row, 'end')) },
-          { key: 'governingLaw', title: 'Law', width: '120px', render: (row) => <span className="truncate" title={text(row, 'governingLaw')}>{text(row, 'governingLaw') || '–'}</span> },
-          { key: 'next', title: '', sortable: false, sticky: true, width: '170px', render: (row) => <NextStep row={row} size="sm" /> },
+          { key: 'governingLaw', title: 'Law', width: '120px', render: (row) => <span className="block max-w-xs truncate" title={text(row, 'governingLaw')}>{text(row, 'governingLaw') || '–'}</span> },
+          { key: 'next', title: '', sortable: false, sticky: true, width: '180px', render: (row) => <span className="inline-flex justify-end" style={{ minWidth: 168 }}><NextStep row={row} size="sm" /></span> },
         ]}
         empty={
           filtered ? (

@@ -117,7 +117,7 @@ export function Redlines() {
         }}
         caption="Redlines and comparisons"
         columns={[
-          { key: 'contract', title: 'Contract', value: nameOf, render: (file) => <span className="truncate" title={nameOf(file)}>{nameOf(file)}</span> },
+          { key: 'contract', title: 'Contract', value: nameOf, render: (file) => <span className="block max-w-xs truncate" title={nameOf(file)}>{nameOf(file)}</span> },
           { key: 'kind', title: 'Kind', width: '130px', value: (file) => (isRedline(file) ? 'Redline' : 'Comparison'), render: (file) => (isRedline(file) ? `Redline ${file.path.match(/redline-(\d+)/)?.[1] ?? ''}` : (file.path.match(/compare-(v\d+-v\d+)/)?.[1]?.replace('-', ' to ') ?? 'Comparison')) },
           {
             key: 'changes',

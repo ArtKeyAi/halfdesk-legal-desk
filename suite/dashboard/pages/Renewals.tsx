@@ -127,7 +127,7 @@ export function Renewals() {
           minWidth={860}
           caption="Renewals"
           columns={[
-            { key: 'contract', title: 'Contract', value: (item) => contractLabel(item.row), render: (item) => <span className="flex min-w-0 flex-col"><span className="truncate text-fg" title={contractLabel(item.row)}>{contractLabel(item.row)}</span><span className="truncate text-caption text-fg-tertiary">{kindLabel(text(item.row, 'kind'))} · {text(item.row, 'title')}</span></span> },
+            { key: 'contract', title: 'Contract', value: (item) => contractLabel(item.row), render: (item) => <span className="flex min-w-0 max-w-xs flex-col"><span className="truncate text-fg" title={contractLabel(item.row)}>{contractLabel(item.row)}</span><span className="truncate text-caption text-fg-tertiary">{kindLabel(text(item.row, 'kind'))} · {text(item.row, 'title')}</span></span> },
             { key: 'kind', title: 'What happens', width: '170px', value: (item) => item.kind, render: (item) => (item.kind === 'renews' ? `Renews ${formatDate(text(item.row, 'end')) === '–' ? '' : `after ${formatDate(text(item.row, 'end'))}`}` : `Ends ${formatDate(item.date)}`) },
             { key: 'date', title: 'Act by', width: '130px', value: (item) => item.date, render: (item) => formatDate(item.date) },
             { key: 'days', title: 'Time left', width: '130px', value: (item) => item.days, render: (item) => <When days={item.days} /> },
@@ -140,9 +140,11 @@ export function Renewals() {
               width: '150px',
               render: (item) =>
                 item.kind === 'renews' ? (
-                  <WorkflowButton workflow="draft-notice" collection="contracts" record={item.row} inputs={{ contract: item.row.id, kind: 'non-renewal' }} size="sm">
-                    Draft notice
-                  </WorkflowButton>
+                  <span className="inline-flex justify-end" style={{ minWidth: 130 }}>
+                    <WorkflowButton workflow="draft-notice" collection="contracts" record={item.row} inputs={{ contract: item.row.id, kind: 'non-renewal' }} size="sm">
+                      Draft notice
+                    </WorkflowButton>
+                  </span>
                 ) : null,
             },
           ]}
@@ -163,7 +165,7 @@ export function Renewals() {
           minWidth={760}
           caption="Obligations"
           columns={[
-            { key: 'title', title: 'Obligation', render: (row) => <span className="flex min-w-0 flex-col"><span className="truncate text-fg" title={text(row, 'title')}>{text(row, 'title')}</span><span className="truncate text-caption text-fg-tertiary">{titleOf(text(row, 'contract'))}</span></span> },
+            { key: 'title', title: 'Obligation', render: (row) => <span className="flex min-w-0 max-w-xs flex-col"><span className="truncate text-fg" title={text(row, 'title')}>{text(row, 'title')}</span><span className="truncate text-caption text-fg-tertiary">{titleOf(text(row, 'contract'))}</span></span> },
             { key: 'kind', title: 'Kind', width: '110px', render: (row) => sentence(text(row, 'kind')) },
             { key: 'due', title: 'Due', width: '160px', value: (row) => text(row, 'due') || '9999', render: (row) => <span className="tabular-nums">{formatDate(text(row, 'due'))}{text(row, 'recurs') && text(row, 'recurs') !== 'none' ? `, ${text(row, 'recurs')}` : ''}</span> },
             { key: 'status', title: 'Status', width: '120px', render: (row) => <Due status={text(row, 'status') || 'upcoming'} /> },

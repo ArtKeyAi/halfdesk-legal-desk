@@ -135,7 +135,7 @@ export function Playbook() {
         caption="Playbook positions"
         minWidth={760}
         columns={[
-          { key: 'title', title: 'Clause', width: '200px', value: (item) => text(item, 'title') || item.id, render: (item) => <span className="truncate font-medium" title={text(item, 'title')}>{text(item, 'title') || sentence(item.id)}</span> },
+          { key: 'title', title: 'Clause', width: '200px', value: (item) => text(item, 'title') || item.id, render: (item) => <span className="block max-w-xs truncate font-medium" title={text(item, 'title')}>{text(item, 'title') || sentence(item.id)}</span> },
           { key: 'standard', title: 'Standard position', render: (item) => <span className="line-clamp-2" title={text(item, 'standard')}>{text(item, 'standard') || '–'}</span> },
           { key: 'priority', title: 'Priority', width: '130px', value: (item) => ['must-have', 'should-have', 'nice-to-have'].indexOf(text(item, 'priority')), render: (item) => sentence(text(item, 'priority')) },
           { key: 'appliesTo', title: 'Applies to', width: '180px', render: (item) => <span className="line-clamp-2" title={text(item, 'appliesTo')}>{text(item, 'appliesTo') || '–'}</span> },

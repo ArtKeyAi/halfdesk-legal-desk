@@ -60,7 +60,7 @@ export function Compliance() {
           caption="Checklists"
           minWidth={760}
           columns={[
-            { key: 'title', title: 'Checklist', value: (file) => meta(file, 'title'), render: (file) => <span className="flex min-w-0 flex-col"><span className="truncate text-fg">{meta(file, 'title')}</span><span className="line-clamp-2 text-caption text-fg-tertiary" title={meta(file, 'appliesTo')}>{meta(file, 'appliesTo')}</span></span> },
+            { key: 'title', title: 'Checklist', value: (file) => meta(file, 'title'), render: (file) => <span className="flex min-w-0 max-w-xs flex-col"><span className="truncate text-fg">{meta(file, 'title')}</span><span className="line-clamp-2 text-caption text-fg-tertiary" title={meta(file, 'appliesTo')}>{meta(file, 'appliesTo')}</span></span> },
             { key: 'jurisdiction', title: 'Jurisdiction', width: '190px', render: (file) => <Badge>{meta(file, 'jurisdiction')}</Badge> },
             { key: 'items', title: 'Items', numeric: true, width: '80px', value: (file) => Number(meta(file, 'items') || 0), render: (file) => meta(file, 'items') || '–' },
             { key: 'checked', title: 'Checked', width: '120px', render: (file) => formatDate(meta(file, 'checked')) },

@@ -69,7 +69,7 @@ export function NextStep({ row, size }: { row: RecordRow; size?: 'sm' | 'md' }) 
   if (status === 'negotiating' && num(row, 'versions') !== null && (num(row, 'versions') ?? 0) > 1) {
     return (
       <WorkflowButton workflow="review-changes" collection="contracts" record={row} inputs={{ contract: row.id }} size={size}>
-        Review their changes
+        Review changes
       </WorkflowButton>
     );
   }

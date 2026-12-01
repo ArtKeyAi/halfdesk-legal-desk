@@ -192,7 +192,7 @@ export function Drafting() {
           selectedKey={preview?.path ?? null}
           caption="Templates"
           columns={[
-            { key: 'title', title: 'Template', value: (file) => meta(file, 'title'), render: (file) => <span className="flex min-w-0 flex-col"><span className="truncate text-fg">{meta(file, 'title') || idOf(file)}</span><span className="line-clamp-2 text-caption text-fg-tertiary" title={meta(file, 'description')}>{meta(file, 'description')}</span></span> },
+            { key: 'title', title: 'Template', value: (file) => meta(file, 'title'), render: (file) => <span className="flex min-w-0 max-w-xs flex-col"><span className="truncate text-fg">{meta(file, 'title') || idOf(file)}</span><span className="line-clamp-2 text-caption text-fg-tertiary" title={meta(file, 'description')}>{meta(file, 'description')}</span></span> },
             { key: 'kind', title: 'Type', width: '110px', value: (file) => meta(file, 'kind'), render: (file) => kindLabel(meta(file, 'kind')) },
             { key: 'jurisdiction', title: 'Jurisdiction', width: '200px', render: (file) => <span className="line-clamp-2" title={meta(file, 'jurisdiction')}>{meta(file, 'jurisdiction') || '–'}</span> },
             { key: 'license', title: 'Source', width: '130px', value: (file) => meta(file, 'license'), render: (file) => (meta(file, 'license').startsWith('CC0') ? 'Public domain (CC0)' : 'Legal Desk') },
@@ -229,7 +229,7 @@ export function Drafting() {
           selectedKey={shown}
           caption="Drafts"
           columns={[
-            { key: 'title', title: 'Draft', render: (row) => <span className="truncate" title={text(row, 'title')}>{text(row, 'title') || row.id}</span> },
+            { key: 'title', title: 'Draft', render: (row) => <span className="block max-w-xs truncate" title={text(row, 'title')}>{text(row, 'title') || row.id}</span> },
             { key: 'value', title: 'Value', numeric: true, width: '120px', value: (row) => Number(row.fields.value ?? 0), render: (row) => money(row) },
             { key: 'effective', title: 'Starts', width: '120px', render: (row) => formatDate(text(row, 'effective')) },
             {
@@ -239,7 +239,7 @@ export function Drafting() {
               sticky: true,
               width: '230px',
               render: (row) => (
-                <span className="flex gap-1">
+                <span className="flex justify-end gap-1" style={{ minWidth: 200 }}>
                   <WorkflowButton workflow="tailor-draft" collection="contracts" record={row} inputs={{ contract: row.id }} size="sm">
                     Tailor
                   </WorkflowButton>

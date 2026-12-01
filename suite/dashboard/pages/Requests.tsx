@@ -130,7 +130,7 @@ export function Requests() {
           fields={['title', 'kind', 'priority', 'due', 'status', 'approval']}
           render={{
             title: (row) => (
-              <span className="flex min-w-0 flex-col">
+              <span className="flex min-w-0 max-w-xs flex-col">
                 <span className="line-clamp-2" title={text(row, 'title')}>
                   {text(row, 'title')}
                 </span>

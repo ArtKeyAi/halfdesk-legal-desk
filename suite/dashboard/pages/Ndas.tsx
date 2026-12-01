@@ -67,7 +67,7 @@ export function Ndas() {
         selectedKey={shown}
         caption="NDAs"
         columns={[
-          { key: 'counterparty', title: 'Counterparty', render: (item) => <span className="truncate" title={text(item, 'counterparty')}>{text(item, 'counterparty') || text(item, 'title') || item.id}</span> },
+          { key: 'counterparty', title: 'Counterparty', render: (item) => <span className="block max-w-xs truncate" title={text(item, 'counterparty')}>{text(item, 'counterparty') || text(item, 'title') || item.id}</span> },
           { key: 'side', title: 'Type', width: '110px', value: (item) => text(item, 'side'), render: (item) => (text(item, 'side') === 'mutual' ? 'Mutual' : 'One-way') },
           { key: 'term', title: 'Term', width: '110px', render: (item) => text(item, 'term') || '–' },
           { key: 'nda', title: 'Verdict', width: '160px', value: (item) => ['escalate', 'needs changes', 'standard', ''].indexOf(text(item, 'nda')), render: (item) => <Verdict value={text(item, 'nda')} /> },
@@ -81,9 +81,11 @@ export function Ndas() {
             width: '120px',
             render: (item) =>
               text(item, 'nda') ? null : (
-                <WorkflowButton workflow="triage-nda" collection="contracts" record={item} inputs={{ contract: item.id }} size="sm">
-                  Triage
-                </WorkflowButton>
+                <span className="inline-flex justify-end" style={{ minWidth: 96 }}>
+                  <WorkflowButton workflow="triage-nda" collection="contracts" record={item} inputs={{ contract: item.id }} size="sm">
+                    Triage
+                  </WorkflowButton>
+                </span>
               ),
           },
         ]}
