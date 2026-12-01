@@ -164,7 +164,7 @@ function Home({ company, currency }: { company: string; currency: string }) {
             columns={[
               { key: 'counterparty', title: 'Contract', value: (row) => contractLabel(row), render: (row) => <span className="flex min-w-0 flex-col"><span className="truncate" title={contractLabel(row)}>{contractLabel(row)}</span><span className="truncate text-caption text-fg-tertiary">{kindLabel(text(row, 'kind'))} · {money(row)}</span></span> },
               { key: 'status', title: 'Status', width: '120px', render: (row) => <ContractStatus row={row} /> },
-              { key: 'next', title: '', sortable: false, sticky: true, render: (row) => <NextStep row={row} size="sm" /> },
+              { key: 'next', title: '', sortable: false, width: '160px', render: (row) => <NextStep row={row} size="sm" /> },
             ]}
             empty={<span>Nothing to review. Add contracts and they show here with the next step.</span>}
           />

@@ -78,6 +78,7 @@ export function Ndas() {
             title: '',
             sortable: false,
             sticky: true,
+            width: '120px',
             render: (item) =>
               text(item, 'nda') ? null : (
                 <WorkflowButton workflow="triage-nda" collection="contracts" record={item} inputs={{ contract: item.id }} size="sm">

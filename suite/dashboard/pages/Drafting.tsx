@@ -201,6 +201,7 @@ export function Drafting() {
               title: '',
               sortable: false,
               sticky: true,
+              width: '140px',
               render: (file) => (
                 <Button
                   size="sm"
@@ -236,6 +237,7 @@ export function Drafting() {
               title: '',
               sortable: false,
               sticky: true,
+              width: '230px',
               render: (row) => (
                 <span className="flex gap-1">
                   <WorkflowButton workflow="tailor-draft" collection="contracts" record={row} inputs={{ contract: row.id }} size="sm">

@@ -1,7 +1,7 @@
 ---
 title: Employee IP agreement
 kind: employment
-description: GitHub's Balanced Employee IP Agreement, version 2.0.0: the company owns what employees make within their job, and employees keep their own projects.
+description: "GitHub's Balanced Employee IP Agreement (version 2.0.0). The company owns what employees make within their job, and employees keep their own projects."
 jurisdiction: Written for the United States; check local employment law elsewhere
 source: github/balanced-employee-ip-agreement (CC0-1.0), company name and state filled from the intake
 license: CC0-1.0

@@ -151,7 +151,7 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
   const law = text.match(/governed by(?:,? and (?:shall be )?construed (?:in accordance with|under),?)?\s+the (?:internal )?laws? of\s+(?:the\s+)?((?:State|Commonwealth|Province) of\s+)?([A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3})/);
   if (law) out.governingLaw = law[2].replace(/\s+(Without|And|Excluding|Except)\b.*$/, '').replace(/[.,;]+$/, '').trim();
 
-  const amount = money(text);
+  const amount = out.kind === 'nda' ? null : money(text);
   if (amount && amount.value >= 100) {
     out.value = Math.round(amount.value * 100) / 100;
     out.currency = amount.currency;

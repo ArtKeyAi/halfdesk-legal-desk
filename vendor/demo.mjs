@@ -211,7 +211,7 @@ Lead with the must-haves (${item.issues.filter((issue) => issue.priority === 'mu
     if (item.redline) run('make-redline', ['--contract', cid]);
     if (item.v1) run('compare-versions', ['--contract', cid, '--older', '', '--newer', '']);
   }
-  upsert('contracts', cid, { status: row.status }, 'user');
+  upsert('contracts', cid, { status: row.status, risk: row.risk, value: row.value ?? null }, 'user');
 }
 
 // ---- A draft from a template (Drafting) -------------------------------------------------------------------------

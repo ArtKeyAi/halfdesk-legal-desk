@@ -62,7 +62,7 @@ export function Compliance() {
           columns={[
             { key: 'title', title: 'Checklist', value: (file) => meta(file, 'title'), render: (file) => <span className="flex min-w-0 flex-col"><span className="truncate text-fg">{meta(file, 'title')}</span><span className="line-clamp-2 text-caption text-fg-tertiary" title={meta(file, 'appliesTo')}>{meta(file, 'appliesTo')}</span></span> },
             { key: 'jurisdiction', title: 'Jurisdiction', width: '190px', render: (file) => <Badge>{meta(file, 'jurisdiction')}</Badge> },
-            { key: 'items', title: 'Items', numeric: true, width: '80px', value: (file) => Number(meta(file, 'items') || 0) },
+            { key: 'items', title: 'Items', numeric: true, width: '80px', value: (file) => Number(meta(file, 'items') || 0), render: (file) => meta(file, 'items') || '–' },
             { key: 'checked', title: 'Checked', width: '120px', render: (file) => formatDate(meta(file, 'checked')) },
             {
               key: 'run',
@@ -122,7 +122,7 @@ export function Compliance() {
                 );
               },
             },
-            { key: 'gaps', title: 'Gaps', numeric: true, width: '80px', value: (file) => Number(meta(file, 'gaps') || 0) },
+            { key: 'gaps', title: 'Gaps', numeric: true, width: '80px', value: (file) => Number(meta(file, 'gaps') || 0), render: (file) => meta(file, 'gaps') || '0' },
             { key: 'date', title: 'Date', width: '120px', value: (file) => meta(file, 'date'), render: (file) => formatDate(meta(file, 'date')) },
           ]}
           empty={

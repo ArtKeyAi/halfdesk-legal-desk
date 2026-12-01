@@ -117,7 +117,7 @@ change('contracts', 'upsert', id, {
   file: `${dir}/source.docx`,
   effective: /^\d{4}-\d{2}-\d{2}$/.test(String(answers.effective_date ?? '')) ? answers.effective_date : undefined,
   term: months ? `${months} months` : answers.term ?? undefined,
-  governingLaw: answers.governing_law ?? undefined,
+  governingLaw: answers.governing_law ? String(answers.governing_law).replace(/^the (State|Commonwealth|Province) of /i, '') : undefined,
   value: Number(answers.fees) || undefined,
   currency: answers.currency ?? undefined,
   versions: 1,

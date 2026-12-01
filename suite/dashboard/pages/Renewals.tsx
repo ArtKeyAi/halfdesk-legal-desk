@@ -25,7 +25,7 @@ import { useMemo, useState } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';
 import { Disclaimer, Due } from '../components/Marks';
-import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, sentence, text } from '../lib';
+import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, sentence, text, useProfile } from '../lib';
 
 interface Renewal {
   row: RecordRow;
@@ -50,6 +50,7 @@ export function Renewals() {
   const schedules = useSchedules().data ?? [];
   const digests = useFiles('reminders/*.md', { fields: true }).data ?? [];
   const { window, setWindow } = useDeskState();
+  const currency = /^[A-Z]{3}$/.test(String(useProfile().profile?.currency ?? '')) ? String(useProfile().profile?.currency) : 'USD';
   const [shown, setShown] = useState<string | null>(null);
   const [digest, setDigest] = useState(false);
   const [scheduleNote, setScheduleNote] = useState<string | null>(null);
@@ -110,7 +111,7 @@ export function Renewals() {
         />
         {renewals.length > 0 && (
           <p className="text-body text-fg-secondary">
-            {renewals.length} {renewals.length === 1 ? 'contract' : 'contracts'}, {formatMoney(atStake, 'USD')} a year
+            {renewals.length} {renewals.length === 1 ? 'contract' : 'contracts'}, {formatMoney(atStake, currency)} a year
           </p>
         )}
       </div>
@@ -136,6 +137,7 @@ export function Renewals() {
               title: '',
               sortable: false,
               sticky: true,
+              width: '150px',
               render: (item) =>
                 item.kind === 'renews' ? (
                   <WorkflowButton workflow="draft-notice" collection="contracts" record={item.row} inputs={{ contract: item.row.id, kind: 'non-renewal' }} size="sm">

@@ -154,7 +154,7 @@ export function Contracts() {
           { key: 'value', title: 'Value', numeric: true, width: '120px', value: (row) => num(row, 'value') ?? -1, render: (row) => money(row) },
           { key: 'end', title: 'Ends', width: '120px', value: (row) => text(row, 'end') || '9999', render: (row) => formatDate(text(row, 'end')) },
           { key: 'governingLaw', title: 'Law', width: '120px', render: (row) => <span className="truncate" title={text(row, 'governingLaw')}>{text(row, 'governingLaw') || '–'}</span> },
-          { key: 'next', title: '', sortable: false, sticky: true, render: (row) => <NextStep row={row} size="sm" /> },
+          { key: 'next', title: '', sortable: false, sticky: true, width: '170px', render: (row) => <NextStep row={row} size="sm" /> },
         ]}
         empty={
           filtered ? (

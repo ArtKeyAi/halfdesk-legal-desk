@@ -127,14 +127,21 @@ export function Requests() {
       {view === 'requests' ? (
         <RecordTable
           collection="requests"
-          fields={['title', 'requester', 'kind', 'priority', 'due', 'status', 'approval']}
+          fields={['title', 'kind', 'priority', 'due', 'status', 'approval']}
           render={{
-            title: (row) => <span className="line-clamp-2" title={text(row, 'title')}>{text(row, 'title')}</span>,
+            title: (row) => (
+              <span className="flex min-w-0 flex-col">
+                <span className="line-clamp-2" title={text(row, 'title')}>
+                  {text(row, 'title')}
+                </span>
+                <span className="truncate text-caption text-fg-tertiary">{[text(row, 'requester'), text(row, 'team')].filter(Boolean).join(', ') || 'Unknown'}</span>
+              </span>
+            ),
             priority: (row) => (text(row, 'priority') === 'urgent' ? <Due status="urgent" /> : sentence(text(row, 'priority'))),
             due: (row) => formatDate(text(row, 'due')),
             status: (row) => sentence(text(row, 'status')),
             approval: (row) => <Approval row={row} />,
-            kind: (row) => sentence(text(row, 'kind')),
+            kind: (row) => (text(row, 'kind') === 'nda' ? 'NDA' : sentence(text(row, 'kind'))),
           }}
           search={{ fields: ['title', 'requester', 'team', 'notes', 'matter'], placeholder: 'Search requests' }}
           filters={[{ field: 'status' }, { field: 'priority' }, { field: 'kind' }]}

@@ -5,3 +5,4 @@ node_modules/
 vendor/node_modules/
 test-sink/received/
 test-sink/*.log
+.dashagent-dev-server.log

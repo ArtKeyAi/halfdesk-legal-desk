@@ -8,6 +8,6 @@
     "pack": "dashagent pack"
   },
   "devDependencies": {
-    "dashagent": "C:/Users/Yossuf/Desktop/dashagent/app/packages/cli/out/dashagent-0.1.0.tgz"
+    "dashagent": "file:../../app/packages/cli/out/dashagent-0.1.0.tgz"
   }
 }
