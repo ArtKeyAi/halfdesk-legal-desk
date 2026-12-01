@@ -39,7 +39,8 @@
 12. **Anthropic's skills are adapted, not used as is.** They ask the user for context and look for `legal.local.md`.
     Here, side and context come from the inputs and `desk/profile.md`, the playbook from `positions`, and each skill
     names the files and rows it writes. They never ask questions.
-13. **pako's licence** ("MIT AND Zlib", inside jszip) is permissive but not on the list; asked the orchestrator
-    (2026-12-01) and proceeding unless told no. Its licence text goes in `third_party/`.
+13. **pako's licence** ("MIT AND Zlib", inside jszip) is allowed: the orchestrator answered yes on 2026-12-01 and
+    added it to SUITE-RULES' "Later answers" for every suite. Its licence text goes in `third_party/pako/LICENSE` and
+    it gets a `THIRD_PARTY.md` entry; nothing in it is changed (it's bundled as is).
 14. **Dates are ISO text** (`YYYY-MM-DD`), since collections have no date type; the dashboard computes "days left"
     from them, and `scan-deadlines` keeps the stored statuses current for agents and schedules.
