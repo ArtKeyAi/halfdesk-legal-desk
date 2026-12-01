@@ -394,3 +394,26 @@ workflows:
       contracts with open issues, and requests waiting on legal, each with one suggested next step.
     tier: standard
     maxTurns: 15
+  send-for-signature:
+    title: Send for signature
+    description: Checks a final contract before signing, then emails it for signature after your approval.
+    inputs:
+      contract: { type: text, title: Contract, required: true }
+      to: { type: text, title: Signer's email, required: true }
+    instructions: >-
+      Use the signature-request skill on the contract in the inputs: write contracts/<contract>/signature-check.md.
+      If it passes, run the send-email action to the signer with a short note asking them to sign, attaching the
+      contract's newest final Word file (its latest redline-*.docx once the other side accepted it, otherwise
+      source.docx). The action waits for the user's approval. If the check finds issues, don't send: say what to fix.
+    tier: standard
+    maxTurns: 15
+  vendor-check:
+    title: Counterparty overview
+    description: Everything we have with one counterparty, the gaps and the next deadlines.
+    inputs:
+      counterparty: { type: text, title: Counterparty, required: true }
+    instructions: >-
+      Use the vendor-check skill for the counterparty in the inputs, with the contracts, issues, obligations and
+      requests collections, and write briefs/vendor-<counterparty>.md.
+    tier: fast
+    maxTurns: 15
