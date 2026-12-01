@@ -1,0 +1,42 @@
+{
+  "title": "Services agreement",
+  "steps": [
+    {
+      "title": "The provider",
+      "fields": [
+        { "id": "counterparty", "label": "Provider's legal name", "type": "text", "required": true },
+        { "id": "counterparty_address", "label": "Their address", "type": "text" },
+        { "id": "counterparty_signatory", "label": "Who signs for them", "type": "text" }
+      ]
+    },
+    {
+      "title": "The work",
+      "fields": [
+        { "id": "scope", "label": "What they'll do and deliver", "type": "longText", "required": true, "help": "Such as: redesign the website's checkout, delivering designs and a tested build by March 31" },
+        { "id": "effective_date", "label": "Start date", "type": "date", "default": "today" },
+        { "id": "end_date", "label": "End date (optional)", "type": "date" }
+      ]
+    },
+    {
+      "title": "Money",
+      "fields": [
+        { "id": "fees", "label": "Fees", "type": "number", "required": true },
+        { "id": "currency", "label": "Currency", "type": "text", "default": "profile:currency" },
+        { "id": "fee_basis", "label": "Basis", "type": "choice", "options": ["in total", "per month", "per hour", "per day"], "default": "in total" },
+        { "id": "billing", "label": "Invoicing", "type": "choice", "options": ["monthly in arrears", "on completion", "50% at signing and 50% on completion"], "default": "monthly in arrears" },
+        { "id": "net_days", "label": "Payment terms (days)", "type": "choice", "options": ["15", "30", "45", "60"], "default": "playbook:net_days" }
+      ]
+    },
+    {
+      "title": "Protection",
+      "fields": [
+        { "id": "cap_months", "label": "Liability cap (months of fees)", "type": "choice", "options": ["6", "12", "24"], "default": "playbook:cap_months" },
+        { "id": "confidentiality_years", "label": "Confidentiality after the end (years)", "type": "choice", "options": ["2", "3", "5"], "default": "3" },
+        { "id": "non_solicit", "label": "Add a mutual 12-month non-solicit", "type": "toggle", "default": false },
+        { "id": "governing_law", "label": "Governing law", "type": "text", "default": "profile:jurisdictionLabel" },
+        { "id": "our_signatory", "label": "Who signs for you", "type": "text", "default": "profile:signatory" },
+        { "id": "our_title", "label": "Their title", "type": "text", "default": "profile:signatoryTitle" }
+      ]
+    }
+  ]
+}

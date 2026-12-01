@@ -1,0 +1,24 @@
+{
+  "title": "One-way NDA",
+  "steps": [
+    {
+      "title": "Who shares",
+      "fields": [
+        { "id": "direction", "label": "Who discloses", "type": "choice", "options": ["we disclose", "they disclose"], "default": "we disclose" },
+        { "id": "counterparty", "label": "Their legal name", "type": "text", "required": true },
+        { "id": "counterparty_address", "label": "Their address", "type": "text" },
+        { "id": "counterparty_signatory", "label": "Who signs for them", "type": "text" }
+      ]
+    },
+    {
+      "title": "The terms",
+      "fields": [
+        { "id": "purpose", "label": "What the information is for", "type": "text", "required": true, "default": "evaluate a possible engagement", "help": "Finish the sentence: so that the Recipient can…" },
+        { "id": "effective_date", "label": "Effective date", "type": "date", "default": "today" },
+        { "id": "term_years", "label": "How long it lasts (years)", "type": "choice", "options": ["1", "2", "3", "5"], "default": "playbook:nda_years" },
+        { "id": "governing_law", "label": "Governing law", "type": "text", "default": "profile:jurisdictionLabel" },
+        { "id": "our_signatory", "label": "Who signs for you", "type": "text", "default": "profile:signatory" }
+      ]
+    }
+  ]
+}

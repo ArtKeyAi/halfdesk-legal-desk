@@ -1,0 +1,35 @@
+{
+  "title": "Employee IP agreement",
+  "steps": [
+    {
+      "title": "The employee",
+      "fields": [
+        {
+          "id": "employee_name",
+          "label": "Employee's full name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "our_state",
+          "label": "Where your company is incorporated",
+          "type": "text",
+          "default": "profile:state",
+          "help": "Such as: Delaware"
+        },
+        {
+          "id": "our_signatory",
+          "label": "Who signs for the company",
+          "type": "text",
+          "default": "profile:signatory"
+        },
+        {
+          "id": "our_title",
+          "label": "Their title",
+          "type": "text",
+          "default": "profile:signatoryTitle"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "title": "Notice of termination",
+  "steps": [
+    {
+      "title": "The agreement",
+      "fields": [
+        { "id": "counterparty", "label": "The other party", "type": "text", "required": true },
+        { "id": "counterparty_address", "label": "Their notice address", "type": "text" },
+        { "id": "agreement", "label": "The agreement's name", "type": "text", "required": true },
+        { "id": "agreement_date", "label": "Its date", "type": "date" },
+        { "id": "notice_clause", "label": "The termination clause", "type": "text", "default": "the termination clause" }
+      ]
+    },
+    {
+      "title": "The termination",
+      "fields": [
+        { "id": "reason", "label": "Why", "type": "choice", "options": ["convenience", "breach"], "default": "convenience" },
+        { "id": "end_date", "label": "Termination takes effect on", "type": "date", "required": true },
+        { "id": "breach", "label": "The breach (for breach only)", "type": "text", "help": "Such as: repeated failure to meet the uptime commitment in section 4" },
+        { "id": "breach_notice_date", "label": "When you notified the breach", "type": "date" },
+        { "id": "our_signatory", "label": "Who signs", "type": "text", "default": "profile:signatory" },
+        { "id": "our_title", "label": "Their title", "type": "text", "default": "profile:signatoryTitle" }
+      ]
+    }
+  ]
+}

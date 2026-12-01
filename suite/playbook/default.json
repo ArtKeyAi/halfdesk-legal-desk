@@ -1,0 +1,170 @@
+{
+  "about": "Legal Desk's standard playbook: common commercial positions for a small business, written for this suite. The onboarding fills the {{...}} values from its five questions and writes each position to the positions collection, where you edit it. Information, not legal advice.",
+  "positions": [
+    {
+      "clause": "limitation of liability",
+      "title": "Limitation of liability",
+      "standard": "Mutual cap at the fees paid or payable in the {{cap_months}} months before the claim. Neither party is liable for indirect, consequential or lost-profit damages.",
+      "acceptable": "A cap between 6 and 24 months of fees, or a fixed amount at least equal to a year of fees. Super-caps (2-3x) for data breach and confidentiality.",
+      "escalate": "Uncapped liability for us; a cap below 3 months of fees; no exclusion of consequential damages; a cap that applies to them but not to us.",
+      "preferred": "Each party's total liability arising out of or relating to this Agreement will not exceed the fees paid or payable under this Agreement in the {{cap_months}} months before the event giving rise to the claim. Neither party will be liable for any indirect, incidental, special, consequential or punitive damages, or for lost profits or revenues.",
+      "fallback": "Each party's total liability will not exceed the greater of the fees paid or payable in the 12 months before the claim and USD 100,000, except for breaches of confidentiality and data protection, which are capped at three times that amount.",
+      "priority": "must-have",
+      "appliesTo": "MSA, SaaS, services, order forms, licences"
+    },
+    {
+      "clause": "indemnification",
+      "title": "Indemnification",
+      "standard": "Mutual indemnities limited to third-party claims: they cover IP infringement by their product or service and their breach of law; we cover our content and our breach of law. Subject to the liability cap, except IP infringement.",
+      "acceptable": "One-way IP indemnity from a vendor; indemnities capped at a super-cap.",
+      "escalate": "We indemnify for 'any breach' or for their own negligence; uncapped indemnities from us; no right to control the defence.",
+      "preferred": "Each party will defend the other against third-party claims arising from its breach of applicable law, and will pay the damages and costs finally awarded or agreed in settlement. Provider will also defend Customer against third-party claims that the Services infringe intellectual property rights.",
+      "fallback": "Indemnities are limited to third-party claims and subject to a cap of three times the annual fees.",
+      "priority": "must-have",
+      "appliesTo": "MSA, SaaS, services, licences"
+    },
+    {
+      "clause": "ip",
+      "title": "Intellectual property",
+      "standard": "Each party keeps its pre-existing IP. We own our data and the deliverables we pay for; the vendor keeps its platform and tools and gives us a licence to them as needed to use the deliverables.",
+      "acceptable": "A vendor owns deliverables but grants us a perpetual, royalty-free licence; feedback licences limited to improving their product.",
+      "escalate": "Any assignment of our pre-existing IP or data; broad 'work made for hire' over things we didn't commission; perpetual rights to use our data for other customers.",
+      "preferred": "Each party retains all rights in its pre-existing intellectual property. Customer owns all Customer Data and, on payment, the Deliverables created specifically for Customer. Provider grants Customer a non-exclusive, perpetual licence to any Provider materials included in the Deliverables, to the extent needed to use them.",
+      "fallback": "Provider owns the Deliverables and grants Customer a perpetual, irrevocable, royalty-free licence to use them for its business.",
+      "priority": "must-have",
+      "appliesTo": "services, SaaS, contractor, licences"
+    },
+    {
+      "clause": "confidentiality",
+      "title": "Confidentiality",
+      "standard": "Mutual. Covers information marked or reasonably understood as confidential, with the usual exclusions (public, already known, independently developed, received from a third party). Protection lasts {{nda_years}} years after disclosure, and indefinitely for trade secrets.",
+      "acceptable": "Between 1 and 5 years of protection; one-way when only one side discloses.",
+      "escalate": "No standard exclusions; perpetual obligations for all information; no permitted disclosure to advisers or when required by law.",
+      "preferred": "The Receiving Party will use the Disclosing Party's Confidential Information only to perform under or evaluate this Agreement, and will protect it with at least reasonable care. These obligations last for {{nda_years}} years after each disclosure, and for trade secrets as long as they remain trade secrets.",
+      "fallback": "Obligations last for 5 years after disclosure.",
+      "priority": "should-have",
+      "appliesTo": "every agreement"
+    },
+    {
+      "clause": "nda",
+      "title": "NDAs",
+      "standard": "Mutual NDA, {{nda_years}}-year term, standard exclusions, disclosure allowed to employees and advisers who need to know, return or destruction on request, our governing law. No non-solicit, non-compete, exclusivity, residuals or licence grants.",
+      "acceptable": "One-way when only they disclose; a term between 1 and 5 years; their governing law in a well-known commercial jurisdiction.",
+      "escalate": "A non-solicit or non-compete; a residuals clause; liquidated damages; an assignment of ideas or feedback; obligations that never end for ordinary information.",
+      "preferred": "This Agreement is mutual and lasts {{nda_years}} years from the Effective Date. Each party may disclose Confidential Information to its employees, contractors and professional advisers who need to know it and are bound by confidentiality duties at least as protective as these.",
+      "fallback": "A one-way NDA in their favour, if we are not disclosing anything sensitive.",
+      "priority": "should-have",
+      "appliesTo": "NDAs"
+    },
+    {
+      "clause": "term and termination",
+      "title": "Term and termination",
+      "standard": "A first term of 12 months or less. Either party may end for material breach not cured within 30 days. We may end for convenience on 30 days' notice for services. On exit, our data is returned and then deleted within 30 days.",
+      "acceptable": "Up to 36 months for a discounted commitment; no termination for convenience on subscriptions if the term is 12 months or less.",
+      "escalate": "Terms over 36 months; no termination for breach; early-termination fees beyond the fees for the current term; no data return.",
+      "preferred": "Either party may terminate this Agreement if the other materially breaches it and does not cure the breach within 30 days after written notice. Customer may terminate the Services for convenience on 30 days' written notice.",
+      "fallback": "Termination for convenience at the end of each 12-month period, on 60 days' notice.",
+      "priority": "should-have",
+      "appliesTo": "MSA, SaaS, services, leases"
+    },
+    {
+      "clause": "auto-renewal",
+      "title": "Renewal",
+      "standard": "No automatic renewal, or renewal for 12 months at most with at least {{notice_days}} days' notice to stop it, and a price increase capped at 5% a year.",
+      "acceptable": "Renewal terms equal to the first term; a notice window between 30 and 90 days.",
+      "escalate": "A notice window over 90 days; renewal terms longer than the first; uncapped price increases at renewal.",
+      "preferred": "This Agreement renews for successive 12-month terms unless either party gives notice of non-renewal at least {{notice_days}} days before the end of the then-current term. Fees for a renewal term will not increase by more than 5% over the prior term.",
+      "fallback": "Renewal terms of 12 months with 60 days' notice and a 7% price-increase cap.",
+      "priority": "should-have",
+      "appliesTo": "SaaS, order forms, MSA, leases"
+    },
+    {
+      "clause": "payment",
+      "title": "Payment",
+      "standard": "Net {{net_days}} days from a correct invoice, in our currency. Disputed amounts can be withheld in good faith. No late fees above 1% a month.",
+      "acceptable": "Net 15 to net 60; annual billing in advance for subscriptions.",
+      "escalate": "Payment before delivery for services over USD 25,000; late fees above 1.5% a month; suspension without notice.",
+      "preferred": "Customer will pay each correct and undisputed invoice within {{net_days}} days of receiving it. Customer may withhold amounts it disputes in good faith while the parties resolve the dispute.",
+      "fallback": "Net 30, with late interest of 1% a month on undisputed amounts.",
+      "priority": "nice-to-have",
+      "appliesTo": "every paid agreement"
+    },
+    {
+      "clause": "data protection",
+      "title": "Data protection",
+      "standard": "A DPA whenever they process personal data for us: processing only on our instructions, security measures, notice of sub-processors, breach notice within 72 hours, help with data-subject requests, deletion or return at the end, and transfer safeguards.",
+      "acceptable": "Their standard DPA if it covers those points; breach notice 'without undue delay' with a 72-hour backstop.",
+      "escalate": "Personal data processed with no DPA; the right to use our personal data for their own purposes; no breach-notice deadline; transfers without safeguards.",
+      "preferred": "Provider will process Customer Personal Data only on Customer's documented instructions and in line with the Data Processing Addendum, which forms part of this Agreement. Provider will notify Customer without undue delay, and in any case within 72 hours, after becoming aware of a Personal Data Breach.",
+      "fallback": "Their DPA, amended to add a 72-hour breach notice and a sub-processor objection right.",
+      "priority": "must-have",
+      "appliesTo": "SaaS, services, DPAs"
+    },
+    {
+      "clause": "warranties",
+      "title": "Warranties",
+      "standard": "The vendor warrants that services are performed in a professional manner, the product works materially as documented, and it won't introduce malicious code. Remedy: fix it, or a refund of prepaid fees for the affected part.",
+      "acceptable": "Warranty periods of 30-90 days for deliverables; 'as is' only for free or trial products.",
+      "escalate": "A full 'as is' disclaimer on a paid product; warranties from us about outcomes we don't control.",
+      "preferred": "Provider warrants that the Services will perform materially as described in the Documentation and that it will perform any professional services in a professional and workmanlike manner.",
+      "fallback": "A 90-day warranty with re-performance or refund as the remedy.",
+      "priority": "should-have",
+      "appliesTo": "SaaS, services, licences"
+    },
+    {
+      "clause": "governing law",
+      "title": "Governing law and disputes",
+      "standard": "Our home law ({{governing_law}}) and its courts. Talk first: senior people try to resolve a dispute for 30 days before anyone sues.",
+      "acceptable": "Their home law if it's a well-established commercial jurisdiction (for example Delaware, New York, California, England and Wales); neutral arbitration.",
+      "escalate": "An unusual or far-away forum; mandatory arbitration on their terms; waivers of jury trial or class claims for consumers.",
+      "preferred": "This Agreement is governed by the laws of {{governing_law}}, without regard to its conflict-of-laws rules, and the courts there have exclusive jurisdiction.",
+      "fallback": "The defendant's home law and courts.",
+      "priority": "nice-to-have",
+      "appliesTo": "every agreement"
+    },
+    {
+      "clause": "assignment",
+      "title": "Assignment",
+      "standard": "Neither party may assign without consent, except to a successor in a merger or sale of the business, with notice.",
+      "acceptable": "Assignment to affiliates with notice.",
+      "escalate": "They may assign to anyone (including a competitor of ours) while we can't assign at all.",
+      "preferred": "Neither party may assign this Agreement without the other's prior written consent, which will not be unreasonably withheld, except to a successor to all or substantially all of its business or assets, on written notice.",
+      "fallback": "Mutual assignment to affiliates and successors with notice.",
+      "priority": "nice-to-have",
+      "appliesTo": "every agreement"
+    },
+    {
+      "clause": "non-solicit",
+      "title": "Non-solicitation",
+      "standard": "None in NDAs. In services agreements, mutual and limited to 12 months, to people who worked on the engagement, with general job adverts allowed.",
+      "acceptable": "One-way non-solicit of their staff for 12 months in a services agreement.",
+      "escalate": "A non-solicit in an NDA; more than 12 months; covering all employees; including customers.",
+      "preferred": "For 12 months after the end of the engagement, neither party will solicit for employment any employee of the other who worked on the engagement. General advertisements and approaches not targeted at those employees are allowed.",
+      "fallback": "Delete it from NDAs; 6 months in services agreements.",
+      "priority": "should-have",
+      "appliesTo": "services, contractor; never NDAs"
+    },
+    {
+      "clause": "non-compete",
+      "title": "Non-compete and exclusivity",
+      "standard": "None. We don't agree to non-competes or exclusivity in commercial contracts.",
+      "acceptable": "Exclusivity in exchange for a clear commercial benefit, limited in scope, territory and time (12 months at most).",
+      "escalate": "Any non-compete on us; exclusivity without a benefit; most-favoured-customer clauses.",
+      "preferred": "Nothing in this Agreement restricts either party from developing, acquiring or marketing products or services that compete with the other's, provided it does not use the other's Confidential Information.",
+      "fallback": "Narrow exclusivity for 12 months in one product line, ending if minimum volumes aren't met.",
+      "priority": "must-have",
+      "appliesTo": "every agreement"
+    },
+    {
+      "clause": "insurance",
+      "title": "Insurance",
+      "standard": "Vendors providing services on our premises or with our data carry general liability and, where relevant, professional and cyber insurance at levels that match the risk, with certificates on request.",
+      "acceptable": "Their standard limits if at least USD 1,000,000 per claim.",
+      "escalate": "Requirements on us beyond our current policies; naming them as additional insured on our policies.",
+      "preferred": "Provider will maintain, at its own cost, commercial general liability, professional liability and cyber liability insurance, each with limits of at least USD 1,000,000 per claim, and will provide certificates on request.",
+      "fallback": "Delete insurance requirements on us; accept the vendor's existing coverage.",
+      "priority": "nice-to-have",
+      "appliesTo": "services, contractors, leases"
+    }
+  ]
+}

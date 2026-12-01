@@ -1,0 +1,96 @@
+{
+  "title": "Bonterms Mutual NDA (cover page)",
+  "steps": [
+    {
+      "title": "The other party",
+      "fields": [
+        {
+          "id": "counterparty",
+          "label": "Their legal name",
+          "type": "text",
+          "required": true
+        },
+        {
+          "id": "counterparty_signatory",
+          "label": "Who signs for them (name and title)",
+          "type": "text"
+        },
+        {
+          "id": "counterparty_email",
+          "label": "Their notice email",
+          "type": "text"
+        }
+      ]
+    },
+    {
+      "title": "Key terms",
+      "fields": [
+        {
+          "id": "purpose",
+          "label": "Purpose",
+          "type": "text",
+          "required": true,
+          "default": "Evaluating a potential business relationship"
+        },
+        {
+          "id": "effective_date",
+          "label": "Effective date",
+          "type": "date",
+          "default": "today"
+        },
+        {
+          "id": "nda_term",
+          "label": "Term of NDA",
+          "type": "text",
+          "default": "1 year"
+        },
+        {
+          "id": "confidentiality_period",
+          "label": "Confidentiality period",
+          "type": "text",
+          "default": "1 year"
+        },
+        {
+          "id": "governing_law",
+          "label": "Governing law",
+          "type": "text",
+          "default": "profile:jurisdictionLabel"
+        },
+        {
+          "id": "courts",
+          "label": "Courts",
+          "type": "text",
+          "default": "courts located in New Castle County, Delaware"
+        },
+        {
+          "id": "additional_terms",
+          "label": "Additional terms (optional)",
+          "type": "longText"
+        }
+      ]
+    },
+    {
+      "title": "Your side",
+      "fields": [
+        {
+          "id": "our_signatory",
+          "label": "Who signs for you",
+          "type": "text",
+          "default": "profile:signatory"
+        },
+        {
+          "id": "our_title",
+          "label": "Their title",
+          "type": "text",
+          "default": "profile:signatoryTitle"
+        },
+        {
+          "id": "our_notice_email",
+          "label": "Your notice email",
+          "type": "text",
+          "default": "profile:email"
+        }
+      ]
+    }
+  ]
+}

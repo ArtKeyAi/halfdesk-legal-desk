@@ -1,0 +1,31 @@
+{
+  "title": "Data processing addendum",
+  "steps": [
+    {
+      "title": "The processor",
+      "fields": [
+        { "id": "counterparty", "label": "Processor's legal name", "type": "text", "required": true },
+        { "id": "main_agreement", "label": "The agreement it adds to", "type": "text", "required": true, "default": "Master Services Agreement", "help": "Such as: Subscription Agreement dated 1 March 2026" },
+        { "id": "counterparty_signatory", "label": "Who signs for them", "type": "text" }
+      ]
+    },
+    {
+      "title": "The processing",
+      "fields": [
+        { "id": "services", "label": "The service", "type": "text", "required": true, "help": "Such as: the email marketing platform" },
+        { "id": "data_subjects", "label": "Whose data", "type": "text", "default": "Controller's customers and staff" },
+        { "id": "data_categories", "label": "What data", "type": "text", "default": "names, contact details and order history" },
+        { "id": "effective_date", "label": "Effective date", "type": "date", "default": "today" }
+      ]
+    },
+    {
+      "title": "Protections",
+      "fields": [
+        { "id": "breach_hours", "label": "Breach notice (hours)", "type": "choice", "options": ["24", "48", "72"], "default": "72" },
+        { "id": "subprocessor_notice_days", "label": "Notice of new sub-processors (days)", "type": "choice", "options": ["14", "30"], "default": "30" },
+        { "id": "transfer_region", "label": "Data stays in", "type": "choice", "options": ["the EEA and the UK", "the United States", "the country where Controller is established"], "default": "the EEA and the UK" },
+        { "id": "our_signatory", "label": "Who signs for you", "type": "text", "default": "profile:signatory" }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Notice of non-renewal",
+  "steps": [
+    {
+      "title": "The agreement",
+      "fields": [
+        { "id": "counterparty", "label": "The other party", "type": "text", "required": true },
+        { "id": "counterparty_address", "label": "Their notice address", "type": "text", "help": "From the agreement's notices clause." },
+        { "id": "agreement", "label": "The agreement's name", "type": "text", "required": true, "default": "Master Subscription Agreement" },
+        { "id": "agreement_date", "label": "Its date", "type": "date" },
+        { "id": "notice_clause", "label": "The notice clause", "type": "text", "default": "the renewal clause", "help": "Such as: section 9.2" },
+        { "id": "end_date", "label": "The current term ends on", "type": "date", "required": true },
+        { "id": "transition", "label": "Ask for a handover and data return", "type": "toggle", "default": true },
+        { "id": "our_signatory", "label": "Who signs", "type": "text", "default": "profile:signatory" },
+        { "id": "our_title", "label": "Their title", "type": "text", "default": "profile:signatoryTitle" }
+      ]
+    }
+  ]
+}

@@ -85,7 +85,7 @@ if (input.answers) {
   }
 }
 // The profile fills what the intake left empty.
-const defaults = { our_company: me.company, our_address: me.address, our_signatory: me.signatory, our_title: me.signatoryTitle, governing_law: me.jurisdictionLabel ?? me.jurisdiction, currency: me.currency, today: today() };
+const defaults = { today_long: longDate(today()), our_company: me.company, our_address: me.address, our_signatory: me.signatory, our_title: me.signatoryTitle, governing_law: me.jurisdictionLabel ?? me.jurisdiction, currency: me.currency, today: today() };
 for (const [key, value] of Object.entries(defaults)) if (!truthy(answers[key]) && truthy(value)) answers[key] = value;
 for (const key of Object.keys(answers)) if (/date$/.test(key) && /^\d{4}-\d{2}-\d{2}$/.test(String(answers[key]))) answers[`${key}_long`] = longDate(answers[key]);
 

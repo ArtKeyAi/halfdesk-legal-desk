@@ -1,0 +1,31 @@
+{
+  "title": "Mutual NDA",
+  "steps": [
+    {
+      "title": "The other party",
+      "fields": [
+        { "id": "counterparty", "label": "Their legal name", "type": "text", "required": true, "help": "As registered, such as Northwind Traders Ltd." },
+        { "id": "counterparty_address", "label": "Their address", "type": "text" },
+        { "id": "counterparty_signatory", "label": "Who signs for them", "type": "text" },
+        { "id": "counterparty_title", "label": "Their title", "type": "text" }
+      ]
+    },
+    {
+      "title": "The terms",
+      "fields": [
+        { "id": "purpose", "label": "Why you're sharing information", "type": "text", "required": true, "default": "evaluate a possible business relationship", "help": "Finish the sentence: the parties want to share information to…" },
+        { "id": "effective_date", "label": "Effective date", "type": "date", "default": "today" },
+        { "id": "term_years", "label": "How long it lasts (years)", "type": "choice", "options": ["1", "2", "3", "5"], "default": "playbook:nda_years" },
+        { "id": "governing_law", "label": "Governing law", "type": "text", "default": "profile:jurisdictionLabel" },
+        { "id": "non_solicit", "label": "Add a 12-month non-solicit", "type": "toggle", "default": false, "help": "Not in our standard NDA. Only when the deal needs it." }
+      ]
+    },
+    {
+      "title": "Your side",
+      "fields": [
+        { "id": "our_signatory", "label": "Who signs for you", "type": "text", "default": "profile:signatory" },
+        { "id": "our_title", "label": "Their title", "type": "text", "default": "profile:signatoryTitle" }
+      ]
+    }
+  ]
+}
