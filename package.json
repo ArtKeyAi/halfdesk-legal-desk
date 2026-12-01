@@ -1,0 +1,13 @@
+{
+  "name": "legal-desk",
+  "private": true,
+  "description": "Legal desk: an AI Suite for Dashagent. The suite is in suite/.",
+  "scripts": {
+    "validate": "dashagent validate",
+    "dev": "dashagent dev",
+    "pack": "dashagent pack"
+  },
+  "devDependencies": {
+    "dashagent": "C:/Users/Yossuf/Desktop/dashagent/app/packages/cli/out/dashagent-0.1.0.tgz"
+  }
+}

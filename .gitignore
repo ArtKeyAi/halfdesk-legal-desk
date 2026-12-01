@@ -1,0 +1,5 @@
+node_modules/
+.dashagent-dev/
+*.dsuite
+.test/
+vendor/node_modules/
