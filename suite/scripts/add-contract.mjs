@@ -9,7 +9,7 @@ import { args, change, companyName, done, fail, frontmatter, inside, kindOf, lis
 import { quickTerms } from './lib/terms.mjs';
 
 const MAX_BYTES = 25_000_000;
-const { file, contract } = args();
+const { file, contract, id: wantedId } = args();
 if (!file) fail('Give the file to add, such as --file inbox/acme-nda.docx.');
 
 let source;
@@ -73,7 +73,7 @@ if (!id) {
   // "Fernhill Analytics, Inc." and an MSA → fernhill-analytics-msa; no counterparty → the file's name.
   const company = found.counterparty ? companyName(found.counterparty) : null;
   const base = slug(company ? `${company} ${found.kind && found.kind !== 'other' ? found.kind : ''}` : name.replace(/\.[^.]+$/, ''));
-  id = unique(base, taken);
+  id = wantedId && /^[a-z0-9][a-z0-9-]{0,63}$/.test(wantedId) && !taken.has(wantedId) ? wantedId : unique(base, taken);
 }
 
 const dir = `contracts/${id}`;

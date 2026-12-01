@@ -4,7 +4,7 @@
 // changes the Redlines page lists. A PDF version is compared through a plain DOCX rebuilt from its text.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { args, change, docx, done, fail, inside, kindOf, listFiles, markdownToDocx, plain, profile, readDocument, records, today, writeJson } from './lib/desk.mjs';
+import { args, change, docx, done, fail, frontmatter, inside, kindOf, listFiles, markdownToDocx, plain, profile, readDocument, records, today, writeJson, writeText } from './lib/desk.mjs';
 
 const input = args();
 const contract = input.contract;
@@ -90,6 +90,12 @@ for (let k = 0; k < ops.length; k += 1) {
 
 const file = `${dir}/${name}.docx`;
 writeJson(`${dir}/${name}.json`, { contract, title: row.title ?? contract, counterparty: row.counterparty ?? null, file, older, newer, date: today(), stats: result.stats ?? null, changes });
+writeText(
+  `${dir}/${name}.md`,
+  `${frontmatter({ title: `${label(older)} to ${label(newer)}: ${row.title ?? contract}`, contract, counterparty: row.counterparty, kind: 'comparison', changed: changes.filter((c) => c.kind === 'changed').length, added: changes.filter((c) => c.kind === 'added').length, removed: changes.filter((c) => c.kind === 'removed').length, file, date: today() })}\n${
+    changes.length === 0 ? 'No changes.' : changes.map((c) => `- **${c.kind === 'changed' ? 'Changed' : c.kind === 'added' ? 'Added' : 'Removed'}:** ${(c.after || c.before).slice(0, 160)}${(c.after || c.before).length > 160 ? '…' : ''}`).join('\n')
+  }\n`,
+);
 if (changes.length > 0 && ['signed', 'active', 'reviewed'].includes(row.status)) change('contracts', 'upsert', contract, { status: 'negotiating' });
 done(
   changes.length === 0

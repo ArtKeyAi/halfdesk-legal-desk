@@ -190,10 +190,11 @@ actions:
     title: Add contract
     description: Files a document from the inbox into the repository, reads its text, and fills in the dates and terms it can find without an agent.
     run: scripts/add-contract.mjs
-    args: ['--file', '{{inputs.file}}', '--contract', '{{inputs.contract}}']
+    args: ['--file', '{{inputs.file}}', '--contract', '{{inputs.contract}}', '--id', '{{inputs.id}}']
     inputs:
       file: { type: text, title: File, description: 'A DOCX or PDF in inbox/, such as inbox/acme-nda.docx.', required: true }
       contract: { type: text, title: New version of, description: "Leave empty for a new contract. A contract's id adds the file as its next version." }
+      id: { type: text, title: Id, description: 'For a new contract: the id to file it under (lowercase letters, digits and -). Empty: made from its counterparty.' }
     timeout: 180
   make-redline:
     title: Make redline
@@ -273,6 +274,15 @@ workflows:
       obligations collection.
     tier: fast
     maxTurns: 20
+  read-new:
+    title: Read new contracts
+    description: Reads the key terms of every contract added but not read yet.
+    instructions: >-
+      For each contract in the contracts collection whose status is new, use the extract-terms skill (read
+      contracts/<id>/text.md, write terms.md, update the row and add its obligations). Skip contracts whose text.md
+      says the PDF has no text layer. End with one line per contract: its counterparty and end date.
+    tier: fast
+    maxTurns: 40
   review-contract:
     title: Review contract
     description: Reviews a contract against your playbook, records each issue with our wording and a fallback, and writes the redline.
@@ -417,3 +427,10 @@ workflows:
       requests collections, and write briefs/vendor-<counterparty>.md.
     tier: fast
     maxTurns: 15
+  deadline-check:
+    title: Daily deadline check
+    description: Runs Check deadlines and reports anything due, for a weekday-morning schedule.
+    instructions: >-
+      Run the scan-deadlines action with days 60. Reply with its result line only; don't do anything else.
+    tier: fast
+    maxTurns: 3

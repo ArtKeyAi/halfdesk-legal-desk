@@ -4,7 +4,7 @@
 // list the Redlines page shows. A PDF or text original is first rebuilt as a plain DOCX from its text (formatting
 // isn't kept, and the result says so). Each issue is marked placed or not; nothing is dropped silently.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { args, change, docx, done, fail, listFiles, markdownToDocx, plain, profile, records, today, writeJson } from './lib/desk.mjs';
+import { args, change, docx, done, fail, frontmatter, listFiles, markdownToDocx, plain, profile, records, today, writeJson, writeText } from './lib/desk.mjs';
 
 const { contract } = args();
 if (!contract) fail('Give the contract, such as --contract acme-msa.');
@@ -115,6 +115,13 @@ writeJson(`${dir}/redline-${number}.json`, {
   missed: missed.length,
   changes,
 });
+// A short summary beside it, for the Redlines page and for agents.
+writeText(
+  `${dir}/redline-${number}.md`,
+  `${frontmatter({ title: `Redline ${number}: ${row.title ?? contract}`, contract, counterparty: row.counterparty, kind: 'redline', placed: placed.length, missed: missed.length, rebuilt, file: out, date: today() })}\n${
+    rebuilt ? '*Rebuilt from the PDF\'s text, so the Word file has plain formatting.*\n\n' : ''
+  }${changes.map((item) => `- ${item.placed ? 'Placed' : '**Not placed**'}: ${item.title ?? item.clause}${item.placed ? '' : ` (${item.why})`}`).join('\n')}\n`,
+);
 for (const item of changes) change('issues', 'upsert', item.issue, { placed: item.placed });
 if (['new', 'extracted', 'in review'].includes(row.status)) change('contracts', 'upsert', contract, { status: 'reviewed' });
 

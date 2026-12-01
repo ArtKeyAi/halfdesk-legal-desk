@@ -1,52 +1,78 @@
+// Legal Desk: the desk, the contract pages, and the run panel.
 import {
+  ActivityIcon,
+  BookIcon,
+  CalendarIcon,
+  ClipboardCheckIcon,
+  DocumentIcon,
+  EyeIcon,
+  FileDiffIcon,
   HomeIcon,
-  Page,
+  InboxIcon,
+  LayersIcon,
   Pages,
-  Parameters,
+  PenIcon,
   RunPanel,
-  Schedules,
-  Section,
   SettingsIcon,
   StatusDot,
   useApprovals,
   useSuite,
-  type PageEntry,
 } from '@dashagent/dashboard';
-import { Home } from './pages/Home';
+import { DeskStateProvider } from './components/DeskState';
+import { useProfile } from './lib';
+import { Activity } from './pages/Activity';
+import { Compliance } from './pages/Compliance';
+import { Contracts } from './pages/Contracts';
+import { Desk } from './pages/Desk';
+import { Drafting } from './pages/Drafting';
+import { Ndas } from './pages/Ndas';
+import { Playbook } from './pages/Playbook';
+import { Redlines } from './pages/Redlines';
+import { Renewals } from './pages/Renewals';
+import { Requests } from './pages/Requests';
+import { Review } from './pages/Review';
+import { Settings } from './pages/Settings';
 
-/** How the work is done and when it runs on its own: the parameters (when the suite has some) and the schedules. */
-function Settings() {
-  const hasParameters = (useSuite().data?.parameters.length ?? 0) > 0;
-  return (
-    <Page title="Settings" description="How the work is done, and when it runs on its own.">
-      {hasParameters && (
-        <Section title="Preferences" description="Saving updates the instructions to match, as one change you can undo.">
-          <Parameters />
-        </Section>
-      )}
-      <Section title="Schedules" description="The app runs these on its own, once you turn them on there.">
-        <Schedules />
-      </Section>
-    </Page>
-  );
-}
-
-/**
- * The dashboard's entry: the pages in a sidebar, the product's name on top, and the run panel over every page. Add a
- * page with a file under pages/ and an entry in `pages` below. Imports: only react, @dashagent/dashboard and files
- * under dashboard/.
- */
 export default function App() {
-  const suite = useSuite();
-  const waiting = (useApprovals().data?.length ?? 0) > 0;
-  const pages: PageEntry[] = [
-    { id: 'home', title: 'Pipeline', icon: <HomeIcon />, content: <Home />, badge: waiting ? <StatusDot tone="waiting" /> : undefined },
-    { id: 'settings', title: 'Settings', icon: <SettingsIcon />, group: 'secondary', content: <Settings /> },
-  ];
+  const name = useSuite().data?.name ?? 'Legal Desk';
+  const company = useProfile().profile?.company;
+  const approvals = useApprovals().data ?? [];
+  // The waiting dot sits where the decision is: an email to send on Review, a removal on Contracts.
+  const send = approvals.some((item) => item.type === 'gate' && item.gate.spec.kind === 'send');
+  const remove = approvals.some((item) => item.type === 'gate' && item.gate.spec.kind === 'delete');
+  const other = approvals.some((item) => item.type !== 'gate');
   return (
-    <>
-      <Pages layout="sidebar" header={{ title: suite.data?.name ?? '' }} pages={pages} />
-      <RunPanel labels={{ 'score-leads': 'Scoring the leads', 'send-follow-up': 'Writing the follow-up' }} />
-    </>
+    <DeskStateProvider>
+      <Pages
+        layout="sidebar"
+        header={{ title: name, subtitle: company ? String(company) : undefined }}
+        pages={[
+          { id: 'desk', title: 'Desk', icon: <HomeIcon />, content: <Desk /> },
+          { id: 'contracts', title: 'Contracts', icon: <DocumentIcon />, content: <Contracts />, badge: remove ? <StatusDot tone="waiting" /> : undefined },
+          { id: 'review', title: 'Review', icon: <ClipboardCheckIcon />, content: <Review />, badge: send ? <StatusDot tone="waiting" /> : undefined },
+          { id: 'ndas', title: 'NDAs', icon: <EyeIcon />, content: <Ndas /> },
+          { id: 'redlines', title: 'Redlines', icon: <FileDiffIcon />, content: <Redlines /> },
+          { id: 'drafting', title: 'Drafting', icon: <PenIcon />, content: <Drafting /> },
+          { id: 'renewals', title: 'Renewals', icon: <CalendarIcon />, content: <Renewals /> },
+          { id: 'compliance', title: 'Compliance', icon: <LayersIcon />, content: <Compliance /> },
+          { id: 'requests', title: 'Requests', icon: <InboxIcon />, content: <Requests /> },
+          { id: 'playbook', title: 'Playbook', icon: <BookIcon />, content: <Playbook /> },
+          { id: 'activity', title: 'Activity', icon: <ActivityIcon />, group: 'secondary', content: <Activity />, badge: other ? <StatusDot tone="waiting" /> : undefined },
+          { id: 'settings', title: 'Settings', icon: <SettingsIcon />, group: 'secondary', content: <Settings /> },
+        ]}
+      />
+      <RunPanel
+        labels={{
+          'add-contract': 'Filing the contract',
+          'make-redline': 'Writing the redline',
+          'compare-versions': 'Comparing versions',
+          'generate-draft': 'Drafting',
+          'scan-deadlines': 'Checking deadlines',
+          'send-email': 'Sending the email',
+          'remove-contract': 'Removing the contract',
+        }}
+        outputs={{ contracts: 'contract' }}
+      />
+    </DeskStateProvider>
   );
 }

@@ -1,0 +1,129 @@
+// Shared helpers for Legal Desk's pages: row fields, dates, money and the organisation's profile.
+import { formatMoney, useDocument, type InputValue, type RecordRow } from '@dashagent/dashboard';
+
+export const text = (row: RecordRow | undefined, key: string): string => {
+  const value = row?.fields[key];
+  return value === undefined || value === null ? '' : String(value);
+};
+export const num = (row: RecordRow | undefined, key: string): number | null => {
+  const value = row?.fields[key];
+  return typeof value === 'number' && Number.isFinite(value) ? value : null;
+};
+export const flag = (row: RecordRow | undefined, key: string): boolean => row?.fields[key] === true;
+
+// ---- Dates: ISO text, compared in UTC so a day never shifts ---------------------------------------------------
+const DAY = 86_400_000;
+export const isIso = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+export function todayIso(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
+export function daysUntil(iso: string, from = todayIso()): number {
+  return Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
+}
+export function addDaysIso(iso: string, days: number): string {
+  const date = new Date(`${iso}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+/** "12 Dec 2026", or the text as it is when it isn't a date. */
+export function formatDate(value: unknown): string {
+  if (!isIso(value)) return value === undefined || value === null || value === '' ? '–' : String(value);
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+}
+/** "in 12 days", "today", "3 days ago". */
+export function relativeDays(days: number): string {
+  if (days === 0) return 'today';
+  if (days === 1) return 'tomorrow';
+  if (days === -1) return 'yesterday';
+  return days > 0 ? `in ${days} days` : `${-days} days ago`;
+}
+
+export function money(row: RecordRow | undefined): string {
+  const value = num(row, 'value');
+  if (value === null) return '–';
+  const currency = /^[A-Z]{3}$/.test(text(row, 'currency')) ? text(row, 'currency') : 'USD';
+  return formatMoney(value, currency);
+}
+
+/** The contract's name as people say it: "Fernhill Analytics, Inc. · MSA". */
+export function contractLabel(row: RecordRow | undefined): string {
+  if (!row) return '';
+  const counterparty = text(row, 'counterparty');
+  const title = text(row, 'title') || row.id;
+  return counterparty ? `${counterparty}` : title;
+}
+
+export const KIND_LABEL: Record<string, string> = {
+  nda: 'NDA',
+  msa: 'MSA',
+  saas: 'SaaS',
+  services: 'Services',
+  dpa: 'DPA',
+  'order form': 'Order form',
+  employment: 'Employment',
+  contractor: 'Contractor',
+  lease: 'Lease',
+  license: 'Licence',
+  partnership: 'Partnership',
+  other: 'Other',
+};
+export const kindLabel = (kind: string) => KIND_LABEL[kind] ?? (kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : '–');
+export const sentence = (value: string) => (value ? value.charAt(0).toUpperCase() + value.slice(1) : '–');
+
+/** Contracts that are in force or being negotiated: the ones whose dates matter. */
+export const LIVE = new Set(['signed', 'active', 'negotiating', 'reviewed', 'extracted']);
+
+// ---- The organisation's profile (desk/profile.md) -------------------------------------------------------------
+export interface Profile {
+  company?: string;
+  role?: string;
+  side?: string;
+  jurisdiction?: string;
+  jurisdictionLabel?: string;
+  state?: string;
+  currency?: string;
+  email?: string;
+  signatory?: string;
+  signatoryTitle?: string;
+  cap_months?: number;
+  nda_years?: number;
+  net_days?: number;
+  notice_days?: number;
+  acknowledged?: boolean;
+  onboarding?: string;
+  [key: string]: InputValue | undefined | unknown;
+}
+
+export const PROFILE_PATH = 'desk/profile.md';
+
+/** The profile, `null` while there is none (first run), `undefined` while loading. */
+export function useProfile(): { profile: Profile | null | undefined; body: string; error: string | null } {
+  const doc = useDocument(PROFILE_PATH);
+  if (doc.loading && doc.data === undefined) return { profile: undefined, body: '', error: null };
+  if (!doc.data) return { profile: null, body: '', error: doc.error && !/no "|there is no|not found|doesn't exist|ENOENT/i.test(doc.error) ? doc.error : null };
+  return { profile: (doc.data.fields ?? {}) as Profile, body: doc.data.body ?? '', error: null };
+}
+
+/** YAML frontmatter from plain values, as the scripts write it. */
+export function frontmatter(fields: Record<string, unknown>): string {
+  const lines = Object.entries(fields)
+    .filter(([, value]) => value !== undefined && value !== null && value !== '')
+    .map(([key, value]) => `${key}: ${typeof value === 'number' || typeof value === 'boolean' ? String(value) : JSON.stringify(String(value))}`);
+  return `---\n${lines.join('\n')}\n---\n`;
+}
+
+export function slug(value: string, max = 48): string {
+  const base = value
+    .normalize('NFKD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/&/g, ' and ')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, max)
+    .replace(/-+$/g, '');
+  return base || 'contract';
+}
+
+export const DISCLAIMER = 'Information, not legal advice. Have a qualified lawyer check anything you rely on.';
