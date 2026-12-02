@@ -4,7 +4,7 @@
 // - Obligations: due within 14 days become "due soon", past due "overdue"; a repeating one that's done moves to its
 //   next date.
 // - Writes reminders/<today>.md, the digest of what needs attention in the look-ahead window.
-import { addDays, addMonths, args, change, daysBetween, done, frontmatter, isIso, records, termMonths, today, writeText } from './lib/desk.mjs';
+import { addDays, addMonths, args, change, daysBetween, done, frontmatter, isIso, records, termMonths, today, writeText } from '../lib/desk.mjs';
 
 const lookAhead = Math.max(1, Math.min(365, Number(args().days) || 60));
 const now = today();

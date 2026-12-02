@@ -19,16 +19,16 @@ them.
 
 | Bundle | Package | Version | Licence | Copyright |
 |---|---|---|---|---|
-| `scripts/lib/docx.mjs` | `@usejunior/docx-core` (<https://github.com/UseJunior/safe-docx>, read at `0e0e119140f8b15a923410b214327d4a8462815d`) | 0.26.1 | Apache-2.0 (with NOTICE) | OM Innovation AI Inc. ("UseJunior") |
+| `lib/docx.mjs` | `@usejunior/docx-core` (<https://github.com/UseJunior/safe-docx>, read at `0e0e119140f8b15a923410b214327d4a8462815d`) | 0.26.1 | Apache-2.0 (with NOTICE) | OM Innovation AI Inc. ("UseJunior") |
 | | `@usejunior/docx-compare` | 0.26.1 | Apache-2.0 (with NOTICE) | OM Innovation AI Inc. ("UseJunior") |
 | | `jszip` | 3.10.2 | MIT, elected from "MIT or GPL-3.0" | Stuart Knightley and contributors |
 | | `pako` | 1.0.11 | MIT and Zlib (Zlib allowed by SUITE-RULES, 2026-12-01) | Vitaly Puzrin, Andrei Tuputcyn; Jean-loup Gailly and Mark Adler |
 | | `@xmldom/xmldom` | 0.9.12 | MIT | xmldom contributors |
 | | `lie` 3.3.0, `immediate` 3.0.6, `readable-stream` 2.3.8, `setimmediate` 1.0.5, `core-util-is` 1.0.3, `isarray` 1.0.0, `process-nextick-args` 2.0.1, `safe-buffer` 5.1.2, `string_decoder` 1.1.1, `util-deprecate` 1.0.2 | as listed | MIT | their authors |
 | | `inherits` | 2.0.4 | ISC | Isaac Z. Schlueter |
-| `scripts/lib/pdf.mjs` | `unpdf` | 2.2.3 | MIT | Johann Schopplich |
+| `lib/pdf.mjs` | `unpdf` | 2.2.3 | MIT | Johann Schopplich |
 | | pdf.js (inside unpdf), with its JBIG2 (PDFium) and OpenJPEG decoders | as shipped by unpdf 2.2.3 | Apache-2.0; BSD-3-Clause; BSD-2-Clause | Mozilla Foundation; The PDFium Authors; OpenJPEG contributors |
-| `scripts/lib/mail.mjs` | `nodemailer` | 10.6.2 | MIT-0 | Andris Reinman |
+| `lib/mail.mjs` | `nodemailer` | 10.6.2 | MIT-0 | Andris Reinman |
 
 Nothing in the bundles was modified. They make no network requests except nodemailer's SMTP connection in
 `send-email`, which runs only after its `send` gate is approved.
@@ -37,7 +37,7 @@ Nothing in the bundles was modified. They make no network requests except nodema
 
 | Tool | Version | Licence | Use |
 |---|---|---|---|
-| `esbuild` | 0.25.0 | MIT | bundling `scripts/lib/*.mjs` |
+| `esbuild` | 0.25.0 | MIT | bundling `lib/*.mjs` |
 | `pdf-lib` (with `@pdf-lib/standard-fonts`, Adobe Core14 AFM metrics: notice allowed by SUITE-RULES) | 1.17.1 | MIT | writing the demo PDFs in `vendor/pdf.mjs`; demo data never ships |
 | `dashagent` CLI | 0.1.0 | Apache-2.0 | the dev kit |
 

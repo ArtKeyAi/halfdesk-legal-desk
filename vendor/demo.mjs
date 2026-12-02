@@ -12,7 +12,7 @@ import { contractPdf } from './pdf.mjs';
 
 const suite = fileURLToPath(new URL('../suite/', import.meta.url));
 process.chdir(suite);
-const { markdownToDocx, frontmatter, writeText } = await import(new URL('../suite/scripts/lib/desk.mjs', import.meta.url).href);
+const { markdownToDocx, frontmatter, writeText } = await import(new URL('../suite/lib/desk.mjs', import.meta.url).href);
 const TODAY = '2026-12-01';
 
 for (const dir of ['contracts', 'data', 'inbox', 'compliance', 'requests', 'reminders', 'briefs', 'desk', 'outbox']) rmSync(dir, { recursive: true, force: true });

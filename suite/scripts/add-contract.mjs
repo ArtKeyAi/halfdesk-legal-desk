@@ -5,8 +5,8 @@
 // With --contract, the file becomes that contract's next version. No network, no agent.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { args, change, companyName, done, fail, frontmatter, inside, kindOf, listFiles, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
-import { quickTerms } from './lib/terms.mjs';
+import { args, change, companyName, done, fail, frontmatter, inside, kindOf, listFiles, profile, readDocument, records, slug, today, unique, writeText } from '../lib/desk.mjs';
+import { quickTerms } from '../lib/terms.mjs';
 
 const MAX_BYTES = 25_000_000;
 const { file, contract, id: wantedId } = args();

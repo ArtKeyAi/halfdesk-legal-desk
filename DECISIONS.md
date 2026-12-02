@@ -3,7 +3,7 @@
 *Made by the Legal Desk session without asking, as `SUITE-RULES.md` says. Newest last.*
 
 1. **The DOCX engine is safe-docx's** (`@usejunior/docx-core` and `@usejunior/docx-compare`, Apache-2.0), bundled
-   with esbuild into one file, `scripts/lib/docx.mjs`. A spike (2026-12-01) on a generated file and on a real Word
+   with esbuild into one file, `lib/docx.mjs`. A spike (2026-12-01) on a generated file and on a real Word
    file (the Bonterms PSA cover page: tables, split runs) wrote real `w:del`/`w:ins` revisions with anchored Word
    comments, passed docx-core's `validateDocument`, and reported unplaceable edits one by one. Its compare wrote
    tracked changes between two versions. Rejected: python-redlines (a .NET binary), Anthropic's `skills/docx` (not
@@ -50,7 +50,7 @@
 16. **The onboarding's sample NDA ships as base64 text** (`samples/sample-nda.docx.b64`): a dashboard can only copy
     text files, and `add-contract` decodes `.b64` uploads anyway.
 17. **The daily deadline check is an action schedule** (`scan-deadlines` with days 60, weekdays at 08:00), proposed from Renewals and switched on by the user in the app. No agent runs for it, so it costs nothing. (A one-step workflow stood in until the kit fixed action schedules on 2026-12-01.)
-18. **Licence texts ship inside the suite** as `THIRD_PARTY_LICENSES.md`, because the bundles in `scripts/lib/` are
+18. **Licence texts ship inside the suite** as `THIRD_PARTY_LICENSES.md`, because the bundles in `lib/` are
     redistributed with every `.dsuite`; `third_party/` at the top keeps the original files.
 19. **Redlines and comparisons also write a short `.md` summary** beside the Word file, so the Redlines page can list
     them with their counts (documents have fields; JSON files don't) and agents can read what was placed.

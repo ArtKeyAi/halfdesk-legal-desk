@@ -1,10 +1,10 @@
-// Bundles the vendored libraries into suite/scripts/lib/*.mjs: one file each, minified, licences kept at the end.
+// Bundles the vendored libraries into suite/lib/*.mjs: one file each, minified, licences kept at the end.
 // Run: npm install --ignore-scripts && node build.mjs
 import { build } from 'esbuild';
 import { statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
-const out = (name) => fileURLToPath(new URL(`../suite/scripts/lib/${name}.mjs`, import.meta.url));
+const out = (name) => fileURLToPath(new URL(`../suite/lib/${name}.mjs`, import.meta.url));
 const banner = "import { createRequire as __legalDeskRequire } from 'node:module'; const require = __legalDeskRequire(import.meta.url);";
 for (const name of ['docx', 'pdf', 'mail']) {
   // One at a time: this machine runs several builds at once.

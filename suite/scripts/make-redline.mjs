@@ -4,7 +4,7 @@
 // list the Redlines page shows. A PDF or text original is first rebuilt as a plain DOCX from its text (formatting
 // isn't kept, and the result says so). Each issue is marked placed or not; nothing is dropped silently.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { args, change, docx, done, fail, frontmatter, listFiles, markdownToDocx, plain, profile, records, today, writeJson, writeText } from './lib/desk.mjs';
+import { args, change, docx, done, fail, frontmatter, listFiles, markdownToDocx, plain, profile, records, today, writeJson, writeText } from '../lib/desk.mjs';
 
 const { contract } = args();
 if (!contract) fail('Give the contract, such as --contract acme-msa.');

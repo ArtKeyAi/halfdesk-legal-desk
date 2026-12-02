@@ -1,6 +1,6 @@
 // Check email settings: `node scripts/check-email.mjs`. Quick: says which email settings are set up, and the server
 // and sender (not secret). The user name and password belong to send-email alone, so they're checked when it sends.
-import { done } from './lib/desk.mjs';
+import { done } from '../lib/desk.mjs';
 
 const host = process.env.SMTP_HOST?.trim();
 const from = process.env.SMTP_FROM?.trim();

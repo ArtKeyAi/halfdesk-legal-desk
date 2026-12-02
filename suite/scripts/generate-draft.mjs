@@ -6,7 +6,7 @@
 //   Word again (draft.md becomes source.docx; any other name keeps its own, such as notice-non-renewal.docx).
 // Templates use {{field}}, {{#if field}}…{{/if}}, {{#if field=value}}…{{/if}} and {{#unless field}}…{{/unless}}.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { args, change, companyName, done, fail, frontmatter, inside, listFiles, markdownToDocx, profile, readDocument, records, slug, today, unique, writeText } from './lib/desk.mjs';
+import { args, change, companyName, done, fail, frontmatter, inside, listFiles, markdownToDocx, profile, readDocument, records, slug, today, unique, writeText } from '../lib/desk.mjs';
 
 const input = args();
 const rows = records();

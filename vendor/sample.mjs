@@ -4,7 +4,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 process.chdir(fileURLToPath(new URL('../suite/', import.meta.url)));
-const { markdownToDocx } = await import(new URL('../suite/scripts/lib/desk.mjs', import.meta.url).href);
+const { markdownToDocx } = await import(new URL('../suite/lib/desk.mjs', import.meta.url).href);
 const text = `# MUTUAL NONDISCLOSURE AGREEMENT
 
 This Mutual Nondisclosure Agreement is entered into as of the date of the last signature below by and between Acme Robotics, Inc., a Delaware corporation ("Acme"), and the counterparty named in the signature block (each a "Party").

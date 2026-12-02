@@ -4,7 +4,7 @@
 // changes the Redlines page lists. A PDF version is compared through a plain DOCX rebuilt from its text.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
-import { args, change, docx, done, fail, frontmatter, inside, kindOf, listFiles, markdownToDocx, plain, profile, readDocument, records, today, writeJson, writeText } from './lib/desk.mjs';
+import { args, change, docx, done, fail, frontmatter, inside, kindOf, listFiles, markdownToDocx, plain, profile, readDocument, records, today, writeJson, writeText } from '../lib/desk.mjs';
 
 const input = args();
 const contract = input.contract;

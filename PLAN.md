@@ -95,7 +95,7 @@ Dates are ISO text (`2026-12-31`); there's no date type. Every status is a `choi
 ### Verbs
 
 **Actions** (scripts, Node `.mjs` on the app's own Node; DOCX and PDF code vendored as two bundled files in
-`scripts/lib/`):
+`lib/`):
 
 | Action | What it does | Gate |
 |---|---|---|
@@ -149,9 +149,9 @@ Redline previews use the kit's `TextDiff` (grey, never red and green). Every ana
 | What | From | Licence | Used for |
 |---|---|---|---|
 | Legal skills | `anthropics/knowledge-work-plugins` `legal/` @ `0f94653` | Apache-2.0 | skills (adapted) |
-| DOCX engine | `@usejunior/docx-core` and `@usejunior/docx-compare` 0.26.1 (`UseJunior/safe-docx` @ `0e0e119`) | Apache-2.0 | reading, tracked changes, comments, compare, generating drafts; bundled into `scripts/lib/docx.mjs` |
+| DOCX engine | `@usejunior/docx-core` and `@usejunior/docx-compare` 0.26.1 (`UseJunior/safe-docx` @ `0e0e119`) | Apache-2.0 | reading, tracked changes, comments, compare, generating drafts; bundled into `lib/docx.mjs` |
 | Its dependencies | `jszip` 3.10.2 (MIT elected), `@xmldom/xmldom` 0.9.12 (MIT), `pako` 1.0.11 (MIT and Zlib), `lie`, `immediate`, `readable-stream`, `setimmediate`… (MIT, ISC) | as listed | inside the bundle |
-| PDF text | `unpdf` 2.2.3 (with pdf.js, Apache-2.0) | MIT | `scripts/lib/pdf.mjs` |
+| PDF text | `unpdf` 2.2.3 (with pdf.js, Apache-2.0) | MIT | `lib/pdf.mjs` |
 | Email | `nodemailer` | MIT-0 | `send-email` |
 | Templates | Bonterms Mutual NDA and PSA cover pages (CC0, via `open-agreements/open-agreements` @ `23577f5`); GitHub's Balanced Employee IP Agreement (`github/balanced-employee-ip-agreement` @ `47a1eaf`, CC0) | CC0-1.0 | template library, beside templates written for this suite |
 | Not used | open-agreements' checklists, practice library and Common Paper forms (CC BY 4.0), YC (CC BY-ND), NVCA (non-redistributable); Anthropic's `skills/docx` (not open source) | – | – |
@@ -162,13 +162,13 @@ Every copied file gets its `THIRD_PARTY.md` entry and `third_party/<repo>/LICENS
 
 ```
 legal-desk/                 developer files: PLAN, STATUS, DECISIONS, THIRD_PARTY, package.json, vendor/ (bundle build)
-  suite/                    the AI Suite: suite.yaml, AGENTS.md (SOP), README.md, skills/, scripts/, scripts/lib/,
+  suite/                    the AI Suite: suite.yaml, AGENTS.md (SOP), README.md, skills/, scripts/, lib/,
                             playbook/, templates/, checklists/, samples/, dashboard/, third_party/, test-sink/
                             dev-only data: data/, contracts/, compliance/, requests/, reminders/, desk/
 ```
 
 `vendor/` installs the pinned npm packages with `--ignore-scripts` and bundles them with esbuild into
-`suite/scripts/lib/docx.mjs` (about 1.1 MB) and `pdf.mjs` (about 1.7 MB); every file under the 5 MB pack limit.
+`suite/lib/docx.mjs` (about 1.1 MB) and `pdf.mjs` (about 1.7 MB); every file under the 5 MB pack limit.
 
 ## Tasks
 

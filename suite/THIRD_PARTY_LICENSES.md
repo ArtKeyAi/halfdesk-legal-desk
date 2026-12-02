@@ -224,7 +224,7 @@ pre-requisites, statements, recorded-cams
 
 ## docx-core
 
-@usejunior/docx-core 0.26.1 (in scripts/lib/docx.mjs). Licence: Apache-2.0.
+@usejunior/docx-core 0.26.1 (in lib/docx.mjs). Licence: Apache-2.0.
 
 ### LICENSE
 
@@ -441,7 +441,7 @@ Copyright 2026 OM Innovation AI Inc. ("UseJunior"), a Delaware corporation
 
 ## docx-compare
 
-@usejunior/docx-compare 0.26.1 (in scripts/lib/docx.mjs). Licence: Apache-2.0.
+@usejunior/docx-compare 0.26.1 (in lib/docx.mjs). Licence: Apache-2.0.
 
 ### LICENSE
 
@@ -658,7 +658,7 @@ Copyright 2026 OM Innovation AI Inc. ("UseJunior"), a Delaware corporation
 
 ## xmldom
 
-@xmldom/xmldom 0.9.12 (in scripts/lib/docx.mjs). Licence: MIT.
+@xmldom/xmldom 0.9.12 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -675,7 +675,7 @@ THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLI
 
 ## jszip
 
-jszip 3.10.2, used under MIT (in scripts/lib/docx.mjs). Licence: MIT (dual MIT or GPL-3.0; MIT elected).
+jszip 3.10.2, used under MIT (in lib/docx.mjs). Licence: MIT (dual MIT or GPL-3.0; MIT elected).
 
 ### LICENSE.markdown
 
@@ -1335,7 +1335,7 @@ copy of the Program in return for a fee.
 
 ## pako
 
-pako 1.0.11 (in scripts/lib/docx.mjs). Licence: MIT and Zlib.
+pako 1.0.11 (in lib/docx.mjs). Licence: MIT and Zlib.
 
 ### LICENSE
 
@@ -1365,7 +1365,7 @@ THE SOFTWARE.
 
 ## lie
 
-lie 3.3.0 (in scripts/lib/docx.mjs). Licence: MIT.
+lie 3.3.0 (in lib/docx.mjs). Licence: MIT.
 
 ### license.md
 
@@ -1381,7 +1381,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 ## immediate
 
-immediate 3.0.6 (in scripts/lib/docx.mjs). Licence: MIT.
+immediate 3.0.6 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE.txt
 
@@ -1410,7 +1410,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## readable-stream
 
-readable-stream 2.3.8 (in scripts/lib/docx.mjs). Licence: MIT.
+readable-stream 2.3.8 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -1466,7 +1466,7 @@ IN THE SOFTWARE.
 
 ## setimmediate
 
-setimmediate 1.0.5 (in scripts/lib/docx.mjs). Licence: MIT.
+setimmediate 1.0.5 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE.txt
 
@@ -1495,7 +1495,7 @@ WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ## core-util-is
 
-core-util-is 1.0.3 (in scripts/lib/docx.mjs). Licence: MIT.
+core-util-is 1.0.3 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -1523,7 +1523,7 @@ IN THE SOFTWARE.
 
 ## inherits
 
-inherits 2.0.4 (in scripts/lib/docx.mjs). Licence: ISC.
+inherits 2.0.4 (in lib/docx.mjs). Licence: ISC.
 
 ### LICENSE
 
@@ -1547,7 +1547,7 @@ PERFORMANCE OF THIS SOFTWARE.
 
 ## process-nextick-args
 
-process-nextick-args 2.0.1 (in scripts/lib/docx.mjs). Licence: MIT.
+process-nextick-args 2.0.1 (in lib/docx.mjs). Licence: MIT.
 
 ### license.md
 
@@ -1575,7 +1575,7 @@ SOFTWARE.**
 
 ## safe-buffer
 
-safe-buffer 5.1.2 (in scripts/lib/docx.mjs). Licence: MIT.
+safe-buffer 5.1.2 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -1605,7 +1605,7 @@ THE SOFTWARE.
 
 ## string_decoder
 
-string_decoder 1.1.1 (in scripts/lib/docx.mjs). Licence: MIT.
+string_decoder 1.1.1 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -1661,7 +1661,7 @@ IN THE SOFTWARE.
 
 ## util-deprecate
 
-util-deprecate 1.0.2 (in scripts/lib/docx.mjs). Licence: MIT.
+util-deprecate 1.0.2 (in lib/docx.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -1694,7 +1694,7 @@ OTHER DEALINGS IN THE SOFTWARE.
 
 ## unpdf
 
-unpdf 2.2.3 (in scripts/lib/pdf.mjs). Licence: MIT.
+unpdf 2.2.3 (in lib/pdf.mjs). Licence: MIT.
 
 ### LICENSE
 
@@ -1724,7 +1724,7 @@ SOFTWARE.
 
 ## pdfjs
 
-Mozilla's pdf.js inside unpdf, with its JBIG2 and OpenJPEG decoders (in scripts/lib/pdf.mjs). Licence: Apache-2.0; BSD-3-Clause (PDFium JBIG2); BSD-2-Clause (OpenJPEG).
+Mozilla's pdf.js inside unpdf, with its JBIG2 and OpenJPEG decoders (in lib/pdf.mjs). Licence: Apache-2.0; BSD-3-Clause (PDFium JBIG2); BSD-2-Clause (OpenJPEG).
 
 ### LICENSE_PDFJS
 
@@ -2199,7 +2199,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 ## nodemailer
 
-nodemailer 10.6.2 (in scripts/lib/mail.mjs). Licence: MIT-0.
+nodemailer 10.6.2 (in lib/mail.mjs). Licence: MIT-0.
 
 ### LICENSE
 
@@ -2474,7 +2474,7 @@ For more information, please see
 
 ## isarray
 
-isarray 1.0.0 (in scripts/lib/docx.mjs). Licence: MIT (the package has no licence file; this text is from its README and package.json).
+isarray 1.0.0 (in lib/docx.mjs). Licence: MIT (the package has no licence file; this text is from its README and package.json).
 
 ```text
 MIT License

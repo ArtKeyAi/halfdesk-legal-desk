@@ -2,7 +2,7 @@
 // gate. Deletes contracts/<id>/ (the original, its versions, review and redlines), the contract's issues and
 // obligations rows, and its row. The app's History can't bring the files back.
 import { existsSync, rmSync } from 'node:fs';
-import { args, change, done, fail, inside, records } from './lib/desk.mjs';
+import { args, change, done, fail, inside, records } from '../lib/desk.mjs';
 
 const { contract } = args();
 if (!contract || !/^[a-z0-9][a-z0-9-]*$/.test(contract)) fail('Give the contract to remove, such as --contract acme-msa.');

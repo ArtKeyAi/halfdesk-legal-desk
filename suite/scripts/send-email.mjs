@@ -5,7 +5,7 @@
 // writes the email to outbox/ instead.
 import { existsSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
-import { args, done, fail, frontmatter, inside, slug, today, writeText } from './lib/desk.mjs';
+import { args, done, fail, frontmatter, inside, slug, today, writeText } from '../lib/desk.mjs';
 
 const { to, subject, body, attach } = args();
 const addresses = String(to ?? '')
@@ -52,7 +52,7 @@ if (host.startsWith('dev-placeholder')) {
 }
 if (!from || !EMAIL.test(from)) fail('Set "Send from" under Connect to the address emails come from. Nothing was sent.');
 
-const { createTransport } = await import('./lib/mail.mjs');
+const { createTransport } = await import('../lib/mail.mjs');
 const user = process.env.SMTP_USER?.trim();
 const pass = process.env.SMTP_PASS;
 const transport = createTransport({
