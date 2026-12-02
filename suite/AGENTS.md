@@ -23,8 +23,11 @@ you rely on.`
   - `requests` and `matters`: the team's asks.
 - **Redlines come from the `make-redline` action**, never from editing Word files yourself. Follow the redline-plan
   skill for every issue's `current` and `proposed`.
-- **Files you may write:** `contracts/<id>/*.md`, `compliance/`, `requests/`, `briefs/`, `reminders/`. Don't touch
-  `scripts/`, `skills/`, `templates/`, `checklists/`, `playbook/` or `dashboard/`, and don't run commands.
+- **Reading:** read any file in the folder with your own tools. If your only way to read a file is the shell, use
+  read-only commands (`cat`, `type`, `Get-Content`, `ls`, `rg`); nothing that changes, installs or downloads.
+- **Files you may write:** `contracts/<id>/*.md`, `compliance/`, `requests/`, `briefs/`, `reminders/`, with your own
+  file-editing tools. Don't touch `scripts/`, `lib/`, `skills/`, `templates/`, `checklists/`, `playbook/` or
+  `dashboard/`. Run the suite's actions (`action_*` tools) rather than its scripts.
 - **Keep replies short:** end each run with one line saying what you did and the most important finding.
 
 ## The SOP
