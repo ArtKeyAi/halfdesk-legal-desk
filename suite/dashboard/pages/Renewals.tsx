@@ -56,7 +56,7 @@ export function Renewals() {
   const [scheduleNote, setScheduleNote] = useState<string | null>(null);
   const limit = window === 'all' ? Number.POSITIVE_INFINITY : Number(window);
   const latest = [...digests].sort((a, b) => b.modifiedAt - a.modifiedAt)[0];
-  const daily = schedules.find((item) => 'workflow' in item.target && item.target.workflow === 'deadline-check');
+  const daily = schedules.find((item) => 'name' in item.target && item.target.kind === 'action' && item.target.name === 'scan-deadlines');
 
   const renewals = useMemo<Renewal[]>(() => {
     const out: Renewal[] = [];
@@ -80,7 +80,7 @@ export function Renewals() {
   async function proposeDaily() {
     setScheduleNote(null);
     try {
-      await proposeSchedule({ title: 'Check deadlines every morning', target: { workflow: 'deadline-check', inputs: {} }, cron: '0 8 * * 1-5' });
+      await proposeSchedule({ title: 'Check deadlines every morning', target: { kind: 'action', name: 'scan-deadlines', inputs: { days: 60 } }, cron: '0 8 * * 1-5' });
       setScheduleNote('Proposed: the app asks you to switch it on. It checks notice dates and obligations every weekday at 08:00.');
     } catch (reason) {
       setScheduleNote(reason instanceof Error ? reason.message : String(reason));

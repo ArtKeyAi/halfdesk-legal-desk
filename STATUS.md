@@ -28,10 +28,8 @@
 
 ## App issues
 
-- **Kit: `proposeSchedule` can't propose an action schedule.** The protocol's `schedules.propose` accepts
-  `{ kind: 'action', name, inputs }`, and AUTHORING.md shows it, but the SDK wrapper only types and forwards
-  `target.workflow`. Workaround: the `deadline-check` workflow. Reported to the orchestrator.
-- **Kit: a `WorkflowButton` in a `sticky` table column shows only its play icon.** The sticky cell is sized to its
+- **Kit: `proposeSchedule` couldn't propose an action schedule.** Fixed on `main` (`5566454`); Legal Desk now proposes the `scan-deadlines` action directly.
+- **Kit: a `WorkflowButton` in a `sticky` table column showed only its play icon** (fixed in `c92de75`; the minWidth wrappers stay, harmless). The sticky cell is sized to its
   content, ignores `width`, and the label span collapses. Workaround: wrap the button in a span with a `minWidth`.
   Reported.
 - **Dev kit: the "empty" data mode keeps files.** A suite whose first run depends on a file (here `desk/profile.md`)

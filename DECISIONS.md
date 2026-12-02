@@ -49,9 +49,7 @@
     the script name the contract from its counterparty.
 16. **The onboarding's sample NDA ships as base64 text** (`samples/sample-nda.docx.b64`): a dashboard can only copy
     text files, and `add-contract` decodes `.b64` uploads anyway.
-17. **The daily deadline check is a fast-tier workflow (`deadline-check`) that runs the `scan-deadlines` action**,
-    because the SDK can't propose an action schedule (kit bug, reported). It costs one short agent turn a day, and
-    only once the user switches the schedule on.
+17. **The daily deadline check is an action schedule** (`scan-deadlines` with days 60, weekdays at 08:00), proposed from Renewals and switched on by the user in the app. No agent runs for it, so it costs nothing. (A one-step workflow stood in until the kit fixed action schedules on 2026-12-01.)
 18. **Licence texts ship inside the suite** as `THIRD_PARTY_LICENSES.md`, because the bundles in `scripts/lib/` are
     redistributed with every `.dsuite`; `third_party/` at the top keeps the original files.
 19. **Redlines and comparisons also write a short `.md` summary** beside the Word file, so the Redlines page can list

@@ -427,10 +427,3 @@ workflows:
       requests collections, and write briefs/vendor-<counterparty>.md.
     tier: fast
     maxTurns: 15
-  deadline-check:
-    title: Daily deadline check
-    description: Runs Check deadlines and reports anything due, for a weekday-morning schedule.
-    instructions: >-
-      Run the scan-deadlines action with days 60. Reply with its result line only; don't do anything else.
-    tier: fast
-    maxTurns: 3
