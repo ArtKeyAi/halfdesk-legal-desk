@@ -7,11 +7,6 @@ import {
   Notice,
   Page,
   SearchInput,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Sheet,
   Table,
   Toolbar,
@@ -22,28 +17,11 @@ import { useMemo, useState } from 'react';
 import { ContractSheet, NextStep } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';
-import { ContractStatus, Disclaimer, Risk, Verdict } from '../components/Marks';
-import { formatDate, KIND_LABEL, kindLabel, money, num, sentence, text } from '../lib';
+import { Filter } from '../components/Filter';
+import { ContractStatus, DateCell, Disclaimer, Risk, Verdict, WRAP } from '../components/Marks';
+import { isIso, KIND_LABEL, kindLabel, money, num, sentence, text } from '../lib';
 
 const STATUSES = ['new', 'extracted', 'in review', 'reviewed', 'negotiating', 'draft', 'signed', 'active', 'expired', 'terminated', 'declined'];
-
-function Filter({ label, value, onChange, options }: { label: string; value: string; onChange: (value: string) => void; options: Array<{ value: string; label: string }> }) {
-  return (
-    <Select value={value} onValueChange={onChange}>
-      <SelectTrigger aria-label={label} className="w-40">
-        <SelectValue />
-      </SelectTrigger>
-      <SelectContent>
-        <SelectItem value="all">{`Any ${label.toLowerCase()}`}</SelectItem>
-        {options.map((option) => (
-          <SelectItem key={option.value} value={option.value}>
-            {option.label}
-          </SelectItem>
-        ))}
-      </SelectContent>
-    </Select>
-  );
-}
 
 export function Contracts() {
   const contracts = useCollection('contracts', { limit: 1000 });
@@ -102,7 +80,7 @@ export function Contracts() {
           ) : undefined
         }
       >
-        <SearchInput value={query} onChange={setQuery} placeholder="Search counterparty, title, tag or law" className="w-72 max-w-full" />
+        <SearchInput value={query} onChange={setQuery} placeholder="Search counterparty, title, law" className="w-72 max-w-full" />
         <Filter label="Type" value={kind} onChange={setKind} options={Object.entries(KIND_LABEL).map(([value, label]) => ({ value, label }))} />
         <Filter label="Status" value={status} onChange={setStatus} options={STATUSES.map((value) => ({ value, label: sentence(value) }))} />
         <Filter label="Risk" value={risk} onChange={setRisk} options={['critical', 'high', 'medium', 'low'].map((value) => ({ value, label: sentence(value) }))} />
@@ -132,7 +110,7 @@ export function Contracts() {
         initialSort={{ key: 'end', direction: 'asc' }}
         onRowClick={(row) => setOpenContract(row.id)}
         selectedKey={openContract}
-        minWidth={980}
+        minWidth={860}
         caption="Contracts"
         columns={[
           {
@@ -140,23 +118,23 @@ export function Contracts() {
             title: 'Counterparty',
             value: (row) => text(row, 'counterparty') || text(row, 'title'),
             render: (row) => (
-              <span className="flex min-w-0 max-w-xs flex-col">
-                <span className="truncate text-fg" title={text(row, 'counterparty') || row.id}>
+              // Clamped, not truncated: the column narrows at 1024px (the words wrap) and widens when there's room.
+              <span className="flex min-w-0 max-w-96 flex-col">
+                <span className="line-clamp-2 text-fg" style={WRAP} title={text(row, 'counterparty') || row.id}>
                   {text(row, 'counterparty') || '–'}
                 </span>
-                <span className="truncate text-caption text-fg-tertiary" title={text(row, 'title')}>
-                  {text(row, 'title') || row.id}
+                <span className="line-clamp-1 text-caption text-fg-tertiary" style={WRAP} title={[text(row, 'title'), text(row, 'governingLaw') && `Governing law: ${text(row, 'governingLaw')}`].filter(Boolean).join(' · ')}>
+                  {[text(row, 'title') || row.id, text(row, 'governingLaw')].filter(Boolean).join(' · ')}
                 </span>
               </span>
             ),
           },
-          { key: 'kind', title: 'Type', width: '110px', value: (row) => kindLabel(text(row, 'kind')), render: (row) => kindLabel(text(row, 'kind')) },
-          { key: 'status', title: 'Status', width: '130px', render: (row) => <ContractStatus row={row} /> },
-          { key: 'risk', title: 'Risk', width: '140px', value: (row) => ['critical', 'high', 'medium', 'low'].indexOf(text(row, 'risk')), render: (row) => (text(row, 'kind') === 'nda' && text(row, 'nda') ? <Verdict value={text(row, 'nda')} /> : <Risk value={text(row, 'risk')} />) },
-          { key: 'value', title: 'Value', numeric: true, width: '120px', value: (row) => num(row, 'value') ?? -1, render: (row) => money(row) },
-          { key: 'end', title: 'Ends', width: '120px', value: (row) => text(row, 'end') || '9999', render: (row) => formatDate(text(row, 'end')) },
-          { key: 'governingLaw', title: 'Law', width: '120px', render: (row) => <span className="block max-w-xs truncate" title={text(row, 'governingLaw')}>{text(row, 'governingLaw') || '–'}</span> },
-          { key: 'next', title: '', sortable: false, sticky: true, width: '180px', render: (row) => <span className="inline-flex justify-end" style={{ minWidth: 168 }}><NextStep row={row} size="sm" /></span> },
+          { key: 'kind', title: 'Type', width: '95px', value: (row) => kindLabel(text(row, 'kind')), render: (row) => kindLabel(text(row, 'kind')) },
+          { key: 'status', title: 'Status', width: '120px', render: (row) => <ContractStatus row={row} /> },
+          { key: 'risk', title: 'Risk', width: '120px', value: (row) => ['critical', 'high', 'medium', 'low'].indexOf(text(row, 'risk')), render: (row) => (text(row, 'kind') === 'nda' && text(row, 'nda') ? <Verdict value={text(row, 'nda')} /> : <Risk value={text(row, 'risk')} />) },
+          { key: 'value', title: 'Value', numeric: true, width: '100px', value: (row) => num(row, 'value') ?? -1, render: (row) => money(row) },
+          { key: 'end', title: 'Ends', width: '115px', value: (row) => (isIso(text(row, 'end')) ? text(row, 'end') : 'No date'), render: (row) => <DateCell value={text(row, 'end')} /> },
+          { key: 'next', title: '', sortable: false, sticky: true, render: (row) => <span className="inline-flex justify-end"><NextStep row={row} size="sm" /></span> },
         ]}
         empty={
           filtered ? (

@@ -169,7 +169,7 @@ function Home({ company, currency }: { company: string; currency: string }) {
             selectedKey={shown}
             limit={6}
             columns={[
-              { key: 'counterparty', title: 'Contract', value: (row) => contractLabel(row), render: (row) => <span className="flex min-w-0 max-w-xs flex-col"><span className="block max-w-xs truncate" title={contractLabel(row)}>{contractLabel(row)}</span><span className="truncate text-caption text-fg-tertiary">{kindLabel(text(row, 'kind'))} · {money(row)}</span></span> },
+              { key: 'counterparty', title: 'Contract', value: (row) => contractLabel(row), render: (row) => <span className="flex min-w-0 max-w-xs flex-col"><span className="block max-w-xs truncate" title={contractLabel(row)}>{contractLabel(row)}</span><span className="truncate text-caption text-fg-tertiary">{[kindLabel(text(row, 'kind')), num(row, 'value') === null ? '' : money(row)].filter(Boolean).join(' · ')}</span></span> },
               { key: 'status', title: 'Status', width: '120px', render: (row) => <ContractStatus row={row} /> },
               { key: 'next', title: '', sortable: false, width: '180px', render: (row) => <NextStep row={row} size="sm" /> },
             ]}

@@ -41,8 +41,8 @@ import {
 } from '@halfdesk/dashboard';
 import { useMemo, useState, type FormEvent } from 'react';
 import { Filter } from '../components/Filter';
-import { Disclaimer, Due } from '../components/Marks';
-import { formatDate, sentence, text, todayIso } from '../lib';
+import { DateCell, Disclaimer, Due, WRAP } from '../components/Marks';
+import { isIso, sentence, text, todayIso } from '../lib';
 
 const KINDS = ['contract review', 'nda', 'new contract', 'advice', 'compliance', 'dispute', 'other'];
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
@@ -307,16 +307,16 @@ export function Requests() {
                 key: 'title',
                 title: 'Request',
                 render: (row) => (
-                  <span className="flex min-w-0 flex-col">
-                    <span className="line-clamp-2 text-fg" title={text(row, 'title')}>
+                  <span className="flex min-w-0 max-w-96 flex-col">
+                    <span className="line-clamp-2 text-fg" style={WRAP} title={text(row, 'title')}>
                       {text(row, 'title')}
                     </span>
-                    <span className="truncate text-caption text-fg-tertiary">{[kindText(text(row, 'kind')), [text(row, 'requester'), text(row, 'team')].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</span>
+                    <span className="line-clamp-1 text-caption text-fg-tertiary" style={WRAP}>{[kindText(text(row, 'kind')), [text(row, 'requester'), text(row, 'team')].filter(Boolean).join(', ')].filter(Boolean).join(' · ')}</span>
                   </span>
                 ),
               },
               { key: 'priority', title: 'Priority', width: '100px', value: (row) => RANK[text(row, 'priority')] ?? 2, render: (row) => (text(row, 'priority') === 'urgent' ? <Due status="urgent" /> : sentence(text(row, 'priority') || 'normal')) },
-              { key: 'due', title: 'Needed by', width: '120px', value: (row) => text(row, 'due') || '9999', render: (row) => <span className="tabular-nums">{formatDate(text(row, 'due'))}</span> },
+              { key: 'due', title: 'Needed by', width: '120px', value: (row) => (isIso(text(row, 'due')) ? text(row, 'due') : 'No date'), render: (row) => <DateCell value={text(row, 'due')} /> },
               { key: 'status', title: 'Status', width: '110px', render: (row) => sentence(text(row, 'status') || 'new') },
               { key: 'approval', title: 'Approval', width: '110px', value: (row) => APPROVALS.indexOf(text(row, 'approval')), render: (row) => <Approval row={row} /> },
               {

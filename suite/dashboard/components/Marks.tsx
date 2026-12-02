@@ -1,6 +1,6 @@
 // Small marks that carry state with the status colours only: severity, risk, NDA verdicts and statuses.
 import { StatusDot, type RecordRow } from '@halfdesk/dashboard';
-import { DISCLAIMER, sentence, text } from '../lib';
+import { DISCLAIMER, formatDate, isIso, sentence, text } from '../lib';
 
 type Tone = 'running' | 'waiting' | 'failed' | 'idle';
 
@@ -55,6 +55,22 @@ export function ContractStatus({ row }: { row: RecordRow }) {
 export function Due({ status }: { status: string }) {
   const tone: Tone | null = status === 'overdue' ? 'failed' : status === 'due soon' || status === 'urgent' ? 'waiting' : status === 'done' ? 'running' : null;
   return <Mark tone={tone} label={sentence(status)} />;
+}
+
+/**
+ * For free text in a table cell: a long unbroken word (a pasted id, a URL) breaks anywhere instead of forcing its
+ * column, and so the whole table, wider than the frame.
+ */
+export const WRAP = { overflowWrap: 'anywhere' } as const;
+
+/** A date in a table: on one line when it's a real date; anything else wraps, so it can't widen the table. */
+export function DateCell({ value }: { value: string }) {
+  if (isIso(value)) return <span className="whitespace-nowrap tabular-nums">{formatDate(value)}</span>;
+  return (
+    <span className="line-clamp-2" style={WRAP} title={value || undefined}>
+      {value || '–'}
+    </span>
+  );
 }
 
 export function Disclaimer() {
