@@ -5,6 +5,7 @@ import {
   EmptyState,
   FileDiffIcon,
   Field,
+  FolderIcon,
   formatAgo,
   Notice,
   openFile,
@@ -26,6 +27,7 @@ import {
   type DashboardFile,
 } from '@halfdesk/dashboard';
 import { useState } from 'react';
+import { EmailRedline } from '../components/EmailRedline';
 import { Disclaimer, Severity } from '../components/Marks';
 import { contractLabel, formatDate, text } from '../lib';
 
@@ -90,7 +92,8 @@ export function Redlines() {
   const [contract, setContract] = useState('');
   const all = [...(redlines.data ?? []), ...(compares.data ?? [])];
   const withVersions = contracts.filter((row) => Number(row.fields.versions ?? 1) > 1);
-  const nameOf = (file: DashboardFile) => contractLabel(contracts.find((row) => row.id === contractOf(file))) || contractOf(file);
+  const rowOf = (file: DashboardFile) => contracts.find((row) => row.id === contractOf(file));
+  const nameOf = (file: DashboardFile) => contractLabel(rowOf(file)) || contractOf(file);
   const docx = (file: DashboardFile) => String(field(file, 'file') ?? file.path.replace(/\.md$/, '.docx'));
   const isRedline = (file: DashboardFile) => /\/redline-\d+\.md$/.test(file.path);
 
@@ -117,35 +120,64 @@ export function Redlines() {
         }}
         caption="Redlines and comparisons"
         columns={[
-          { key: 'contract', title: 'Contract', value: nameOf, render: (file) => <span className="block max-w-xs truncate" title={nameOf(file)}>{nameOf(file)}</span> },
-          { key: 'kind', title: 'Kind', width: '130px', value: (file) => (isRedline(file) ? 'Redline' : 'Comparison'), render: (file) => (isRedline(file) ? `Redline ${file.path.match(/redline-(\d+)/)?.[1] ?? ''}` : (file.path.match(/compare-(v\d+-v\d+)/)?.[1]?.replace('-', ' to ') ?? 'Comparison')) },
+          {
+            key: 'contract',
+            title: 'Contract',
+            value: nameOf,
+            render: (file) => (
+              <span className="flex min-w-0 max-w-xs flex-col">
+                <span className="truncate text-fg" title={nameOf(file)}>
+                  {nameOf(file)}
+                </span>
+                <span className="truncate text-caption text-fg-tertiary" title={text(rowOf(file), 'title')}>
+                  {text(rowOf(file), 'title') || contractOf(file)}
+                </span>
+              </span>
+            ),
+          },
+          { key: 'kind', title: 'Kind', width: '110px', value: (file) => (isRedline(file) ? 'Redline' : 'Comparison'), render: (file) => (isRedline(file) ? `Redline ${file.path.match(/redline-(\d+)/)?.[1] ?? ''}` : (file.path.match(/compare-(v\d+-v\d+)/)?.[1]?.replace('-', ' to ') ?? 'Comparison')) },
           {
             key: 'changes',
             title: 'Changes',
-            width: '200px',
+            width: '170px',
             value: (file) => Number(field(file, 'placed') ?? field(file, 'changed') ?? 0),
             render: (file) =>
               isRedline(file)
                 ? `${field(file, 'placed') ?? 0} placed${Number(field(file, 'missed') ?? 0) > 0 ? `, ${field(file, 'missed')} by hand` : ''}`
                 : `${field(file, 'changed') ?? 0} changed, ${field(file, 'added') ?? 0} added, ${field(file, 'removed') ?? 0} removed`,
           },
-          { key: 'date', title: 'Made', width: '130px', value: (file) => file.modifiedAt, render: (file) => formatDate(String(field(file, 'date') ?? '')) || formatAgo(file.modifiedAt) },
+          { key: 'date', title: 'Made', width: '120px', value: (file) => file.modifiedAt, render: (file) => formatDate(String(field(file, 'date') ?? '')) || formatAgo(file.modifiedAt) },
           {
             key: 'open',
             title: '',
             sortable: false,
             sticky: true,
             render: (file) => (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={(event) => {
-                  event.stopPropagation();
-                  void openFile({ path: docx(file) });
-                }}
-              >
-                Open in Word
-              </Button>
+              <span className="flex justify-end gap-1">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void openFile({ path: docx(file) });
+                  }}
+                >
+                  Open in Word
+                </Button>
+                {isRedline(file) && <EmailRedline row={rowOf(file)} variant="ghost" size="sm" />}
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  aria-label="Show in folder"
+                  title="Show in folder"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    void revealFile({ path: docx(file) });
+                  }}
+                >
+                  <FolderIcon aria-hidden />
+                </Button>
+              </span>
             ),
           },
         ]}
@@ -172,16 +204,17 @@ export function Redlines() {
               <Button variant="secondary" onClick={() => void revealFile({ path: docx(shown) })}>
                 Show in folder
               </Button>
-              {isRedline(shown) && (
-                <WorkflowButton workflow="share-redline" inputs={{ contract: contractOf(shown) }} variant="secondary">
-                  Email redline
-                </WorkflowButton>
-              )}
-              {!isRedline(shown) && (
-                <WorkflowButton workflow="review-changes" inputs={{ contract: contractOf(shown) }} variant="secondary">
-                  Review their changes
-                </WorkflowButton>
-              )}
+              {isRedline(shown) && <EmailRedline row={rowOf(shown)} />}
+              {!isRedline(shown) &&
+                (rowOf(shown) ? (
+                  <WorkflowButton workflow="review-changes" collection="contracts" record={rowOf(shown)!} inputs={{ contract: contractOf(shown) }} variant="secondary">
+                    Review their changes
+                  </WorkflowButton>
+                ) : (
+                  <WorkflowButton workflow="review-changes" inputs={{ contract: contractOf(shown) }} variant="secondary">
+                    Review their changes
+                  </WorkflowButton>
+                ))}
             </div>
           ) : undefined
         }
@@ -189,7 +222,13 @@ export function Redlines() {
         {shown && <Changes path={shown.path} />}
       </Sheet>
 
-      <Sheet open={comparing} onOpenChange={setComparing} title="Compare versions" description="What the other side changed between two versions, as a Word file with tracked changes.">
+      <Sheet
+        open={comparing}
+        onOpenChange={(value) => {
+          setComparing(value);
+          if (!value) setContract('');
+        }}
+        title="Compare versions" description="What the other side changed between two versions, as a Word file with tracked changes.">
         {withVersions.length === 0 ? (
           <p className="text-body text-fg-secondary">No contract has two versions yet. Open a contract and add the other side's new version first.</p>
         ) : (

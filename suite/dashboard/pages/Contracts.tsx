@@ -171,7 +171,12 @@ export function Contracts() {
       <Disclaimer />
       <ContractSheet id={openContract} open={openContract !== null} onOpenChange={(open) => !open && setOpenContract(null)} />
       <Sheet open={adding} onOpenChange={setAdding} title="Add contracts" description="Each file is filed with its text and the dates and terms found in it.">
-        <DropZone />
+        <DropZone
+          onOpen={(id) => {
+            setAdding(false);
+            setOpenContract(id);
+          }}
+        />
       </Sheet>
     </Page>
   );

@@ -39,7 +39,7 @@ approval. The scripts that read Word and PDF files, write redlines and compare v
 
 ## Keys (all optional)
 
-Only for emailing from the desk. Add them in Connect:
+Only for emailing from the desk. Add them in More → Connect, at the top of the suite's window:
 
 | Key | What |
 |---|---|

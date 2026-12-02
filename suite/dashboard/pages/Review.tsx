@@ -26,6 +26,7 @@ import {
 import { useMemo, useState } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';
+import { EmailRedline } from '../components/EmailRedline';
 import { IssueCard } from '../components/IssueCard';
 import { Disclaimer, Risk, Verdict } from '../components/Marks';
 import { Waiting } from '../components/Waiting';
@@ -160,11 +161,7 @@ export function Review() {
                       Open redline in Word
                     </Button>
                   )}
-                  {latest && (
-                    <WorkflowButton workflow="share-redline" collection="contracts" record={selected} inputs={{ contract: selected.id }} size="sm" variant="secondary">
-                      Email redline
-                    </WorkflowButton>
-                  )}
+                  {latest && <EmailRedline row={selected} size="sm" />}
                   <WorkflowButton workflow="prep-negotiation" collection="contracts" record={selected} inputs={{ contract: selected.id }} size="sm" variant="secondary">
                     Prep negotiation
                   </WorkflowButton>

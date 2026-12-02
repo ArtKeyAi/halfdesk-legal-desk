@@ -4,11 +4,11 @@ import { DISCLAIMER, sentence, text } from '../lib';
 
 type Tone = 'running' | 'waiting' | 'failed' | 'idle';
 
-function Mark({ tone, label }: { tone: Tone | null; label: string }) {
+function Mark({ tone, label, strong = false }: { tone: Tone | null; label: string; strong?: boolean }) {
   return (
     <span className="inline-flex min-w-0 items-center gap-2">
       {tone && <StatusDot tone={tone} />}
-      <span className="truncate" title={label}>
+      <span className={`truncate${strong ? ' font-medium' : ''}`} title={label}>
         {label}
       </span>
     </span>
@@ -25,10 +25,12 @@ export function Severity({ value }: { value: string }) {
   return <Mark tone={mark.tone} label={mark.label} />;
 }
 
-const RISK: Record<string, Tone | null> = { critical: 'failed', high: 'failed', medium: 'waiting', low: null };
+// Four levels, each its own mark: critical red (and bolder), high amber, medium grey, low none.
+const RISK: Record<string, Tone | null> = { critical: 'failed', high: 'waiting', medium: 'idle', low: null };
+export const riskTone = (value: string): Tone | null => RISK[value] ?? null;
 export function Risk({ value }: { value: string }) {
   if (!value) return <span className="text-fg-tertiary">Not reviewed</span>;
-  return <Mark tone={RISK[value] ?? null} label={sentence(value)} />;
+  return <Mark tone={riskTone(value)} label={sentence(value)} strong={value === 'critical'} />;
 }
 
 const VERDICT: Record<string, { tone: Tone | null; label: string }> = {

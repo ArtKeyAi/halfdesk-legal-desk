@@ -116,7 +116,7 @@ export function Settings() {
 
       <Section title="Email" description="Optional. Lets you email redlines and contracts from the desk; every email waits for your approval." card>
         <div className="flex flex-col gap-3">
-          <p className="text-body text-fg-secondary">Add your mail server, the address to send from, and its user name and password in the app's Connect for this suite. Only the send action ever gets the password.</p>
+          <p className="text-body text-fg-secondary">Add your mail server, the address to send from, and its user name and password in More → Connect, at the top of this window. Only the send action ever gets the password.</p>
           <div>
             <ActionButton name="check-email">Check email settings</ActionButton>
           </div>

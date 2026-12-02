@@ -19,6 +19,7 @@ import {
 import { useState } from 'react';
 import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';
+import { EmailRedline } from '../components/EmailRedline';
 import { Disclaimer, Verdict } from '../components/Marks';
 import { formatDate, text } from '../lib';
 
@@ -127,11 +128,7 @@ export function Ndas() {
                   See each change
                 </Button>
               )}
-              {latestRedline(row.id) && (
-                <WorkflowButton workflow="share-redline" collection="contracts" record={row} inputs={{ contract: row.id }} variant="secondary">
-                  Email redline
-                </WorkflowButton>
-              )}
+              {latestRedline(row.id) && <EmailRedline row={row} />}
             </div>
           ) : undefined
         }
@@ -148,8 +145,14 @@ export function Ndas() {
             </Section>
           ))}
       </Sheet>
-      <Sheet open={adding} onOpenChange={setAdding} title="Triage an NDA" description="Drop the NDA: it's filed, then checked against your playbook. The verdict and a redline appear here.">
-        <DropZone mode="nda" />
+      <Sheet open={adding} onOpenChange={setAdding} title="Triage an NDA" description="Drop the NDA or paste its text: it's filed, then checked against your playbook. The verdict and a redline appear here.">
+        <DropZone
+          mode="nda"
+          onOpen={(id) => {
+            setAdding(false);
+            setShown(id);
+          }}
+        />
       </Sheet>
     </Page>
   );

@@ -27,7 +27,7 @@ import { ContractSheet, NextStep } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';
 import { clauseLabel } from '../components/IssueCard';
-import { ContractStatus, Disclaimer, Due } from '../components/Marks';
+import { ContractStatus, Disclaimer, Due, Risk } from '../components/Marks';
 import { Onboarding } from '../components/Onboarding';
 import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, text, useProfile } from '../lib';
 
@@ -151,7 +151,7 @@ function Home({ company, currency }: { company: string; currency: string }) {
           <WorkflowButton workflow="read-new" variant="secondary">
             Read new contracts
           </WorkflowButton>
-          <WorkflowButton workflow="weekly-brief" variant="ghost">
+          <WorkflowButton workflow="weekly-brief" variant="secondary">
             Weekly brief
           </WorkflowButton>
         </div>
@@ -224,9 +224,8 @@ function Home({ company, currency }: { company: string; currency: string }) {
               const matching = rows.filter((row) => text(row, 'risk') === risk && LIVE.has(text(row, 'status')));
               return (
                 <div key={risk} className="flex items-center justify-between gap-3 px-3 py-2">
-                  <dt className="inline-flex items-center gap-2 text-body text-fg">
-                    {risk === 'critical' || risk === 'high' ? <StatusDot tone="failed" /> : risk === 'medium' ? <StatusDot tone="waiting" /> : <StatusDot tone="idle" />}
-                    {risk.charAt(0).toUpperCase() + risk.slice(1)}
+                  <dt className="text-body text-fg">
+                    <Risk value={risk} />
                   </dt>
                   <dd className="text-body text-fg tabular-nums">{matching.length}</dd>
                 </div>
@@ -244,7 +243,13 @@ function Home({ company, currency }: { company: string; currency: string }) {
 
       <ContractSheet id={shown} open={shown !== null} onOpenChange={(open) => !open && setShown(null)} />
       <Sheet open={adding !== null} onOpenChange={(open) => !open && setAdding(null)} title={adding === 'nda' ? 'Review an NDA' : 'Add contracts'} description={adding === 'nda' ? 'Drop the NDA: it is filed, then triaged against your playbook with a verdict and what to change.' : 'Each file is filed with its text and the dates and terms found in it.'}>
-        <DropZone mode={adding === 'nda' ? 'nda' : 'add'} />
+        <DropZone
+          mode={adding === 'nda' ? 'nda' : 'add'}
+          onOpen={(id) => {
+            setAdding(null);
+            setShown(id);
+          }}
+        />
       </Sheet>
     </Page>
   );

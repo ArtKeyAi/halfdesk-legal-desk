@@ -288,7 +288,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
         }
       >
         <div className="flex flex-col gap-3 rounded-md border border-border p-4">
-          <p className="text-body text-fg">To connect it, open the app's Connect for this suite and add your mail server, the address to send from, and its user name and password. Only the send action ever gets the password.</p>
+          <p className="text-body text-fg">To connect it, open More → Connect at the top of this window and add your mail server, the address to send from, and its user name and password. Only the send action ever gets the password.</p>
           <div>
             <ActionButton name="check-email">Check email settings</ActionButton>
           </div>
