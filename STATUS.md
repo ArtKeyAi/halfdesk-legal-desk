@@ -43,8 +43,8 @@ Check email settings, and Try a sample NDA filing the file and starting Triage N
   untested. The scripts' redlines are tested on DOCX and PDF, and the triage skill path is the same as review.
 - A real SMTP send from the app. Approving a gate is the user's call; the script itself sent to the fake sink in
   Phase 2.
-- Drag and drop, or the file picker, into the frame (the drop zone). Adding contracts through the inbox folder and the
-  sample were tested.
+- The drop zone reading a dropped or chosen file, and the inbox folder's Add button, in the app. Add contract itself was
+  tested in the app through the sample (the dashboard writes the file, then runs the action) and on DOCX and PDF in dev.
 
 **Blockers:** none.
 
