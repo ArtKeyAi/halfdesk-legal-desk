@@ -29,6 +29,7 @@ import { DropZone } from '../components/DropZone';
 import { clauseLabel } from '../components/IssueCard';
 import { ContractStatus, Disclaimer, Due, Risk } from '../components/Marks';
 import { Onboarding } from '../components/Onboarding';
+import { STOP } from '../components/RowActions';
 import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, text, useProfile } from '../lib';
 
 const count = (value: number | undefined) => (value === undefined ? '–' : formatCount(value));
@@ -171,7 +172,7 @@ function Home({ company, currency }: { company: string; currency: string }) {
             columns={[
               { key: 'counterparty', title: 'Contract', value: (row) => contractLabel(row), render: (row) => <span className="flex min-w-0 max-w-xs flex-col"><span className="block max-w-xs truncate" title={contractLabel(row)}>{contractLabel(row)}</span><span className="truncate text-caption text-fg-tertiary">{[kindLabel(text(row, 'kind')), num(row, 'value') === null ? '' : money(row)].filter(Boolean).join(' · ')}</span></span> },
               { key: 'status', title: 'Status', width: '120px', render: (row) => <ContractStatus row={row} /> },
-              { key: 'next', title: '', sortable: false, width: '180px', render: (row) => <NextStep row={row} size="sm" /> },
+              { key: 'next', title: '', sortable: false, width: '180px', render: (row) => <span {...STOP}><NextStep row={row} size="sm" /></span> },
             ]}
             empty={<span>Nothing to review. Add contracts and they show here with the next step.</span>}
           />

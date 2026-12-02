@@ -42,7 +42,8 @@ import {
 import { useMemo, useState, type FormEvent } from 'react';
 import { Filter } from '../components/Filter';
 import { DateCell, Disclaimer, Due, WRAP } from '../components/Marks';
-import { isIso, sentence, text, todayIso } from '../lib';
+import { STOP } from '../components/RowActions';
+import { contractLabel, isIso, sentence, text, todayIso } from '../lib';
 
 const KINDS = ['contract review', 'nda', 'new contract', 'advice', 'compliance', 'dispute', 'other'];
 const PRIORITIES = ['low', 'normal', 'high', 'urgent'];
@@ -88,6 +89,29 @@ function Choice({ id, label, value, onChange, values, display = sentence }: { id
   );
 }
 
+/** A link to another row (a contract, a matter) by its name, or none. */
+function Link({ id, label, value, onChange, items }: { id: string; label: string; value: string; onChange: (value: string) => void; items: Array<{ id: string; label: string }> }) {
+  const known = items.some((item) => item.id === value);
+  return (
+    <Field id={id} label={label}>
+      <Select value={value || 'none'} onValueChange={(next) => onChange(next === 'none' ? '' : next)}>
+        <SelectTrigger id={id} className="w-full">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="none">None</SelectItem>
+          {!known && value && <SelectItem value={value}>{value}</SelectItem>}
+          {items.map((item) => (
+            <SelectItem key={item.id} value={item.id}>
+              {item.label}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+    </Field>
+  );
+}
+
 /**
  * A new request, or one being changed by hand. It fills itself once from the row (it's keyed by the request), so a
  * background run touching the row never wipes what's being typed. Enter saves.
@@ -103,8 +127,12 @@ function RequestForm({ row, onDone }: { row?: RecordRow; onDone: () => void }) {
     status: text(row, 'status') || 'new',
     approval: text(row, 'approval') || 'not needed',
     approver: text(row, 'approver'),
+    contract: text(row, 'contract'),
+    matter: text(row, 'matter'),
     notes: text(row, 'notes'),
   }));
+  const contracts = useCollection('contracts', { limit: 1000 }).data ?? [];
+  const matters = useCollection('matters', { limit: 1000 }).data ?? [];
   const [initial] = useState(form);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -117,7 +145,7 @@ function RequestForm({ row, onDone }: { row?: RecordRow; onDone: () => void }) {
     setBusy(true);
     setError(null);
     try {
-      const fields = { ...form, title: form.title.trim(), due: form.due || null, approver: form.approver || null };
+      const fields = { ...form, title: form.title.trim(), due: form.due || null, approver: form.approver || null, contract: form.contract || null, matter: form.matter || null };
       if (row) {
         // Only what was changed here, so a triage that ran meanwhile keeps its own changes.
         const changed = Object.fromEntries(Object.entries(fields).filter(([key]) => form[key as keyof typeof form] !== initial[key as keyof typeof form]));
@@ -160,6 +188,8 @@ function RequestForm({ row, onDone }: { row?: RecordRow; onDone: () => void }) {
         <Field id="req-team" label="Team">
           <Input id="req-team" value={form.team} onChange={(event) => set({ team: event.target.value })} />
         </Field>
+        <Link id="req-contract" label="Contract" value={form.contract} onChange={(contract) => set({ contract })} items={contracts.map((item) => ({ id: item.id, label: [contractLabel(item), text(item, 'title')].filter(Boolean).join(' · ') }))} />
+        <Link id="req-matter" label="Matter" value={form.matter} onChange={(matter) => set({ matter })} items={matters.map((item) => ({ id: item.id, label: text(item, 'name') || item.id }))} />
       </div>
       <Field id="req-notes" label="Details">
         <Textarea id="req-notes" rows={4} value={form.notes} onChange={(event) => set({ notes: event.target.value })} />
@@ -325,7 +355,7 @@ export function Requests() {
                 sortable: false,
                 sticky: true,
                 render: (row) => (
-                  <span className="flex justify-end gap-1" onClick={(event) => event.stopPropagation()}>
+                  <span className="flex justify-end gap-1" {...STOP}>
                     {text(row, 'approval') === 'pending' ? (
                       <>
                         <Button size="sm" variant="secondary" onClick={() => decide(row, 'approved')}>

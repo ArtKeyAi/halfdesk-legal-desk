@@ -38,9 +38,12 @@ function asDataUrl(file: File): Promise<string> {
   });
 }
 
-/** The contract an add-contract run filed: its own summary says ("Added … as <id>: …"), else the one row that's new. */
-export function filedId(run: RunInfo | undefined, before: ReadonlySet<string>, now: ReadonlyArray<{ id: string }>, version?: string): string | null {
-  if (version) return version;
+/**
+ * The contract an add-contract run filed: the id it was given (an NDA, a new version), else what its summary says
+ * ("Added … as <id>: …"), else the one row that wasn't there before.
+ */
+export function filedId(run: RunInfo | undefined, before: ReadonlySet<string>, now: ReadonlyArray<{ id: string }>, known?: string): string | null {
+  if (known) return known;
   const summary = [...(run?.steps ?? [])].reverse().find((step) => step.summary)?.summary ?? '';
   const named = summary.match(/\bas ([a-z0-9][a-z0-9-]*):/)?.[1];
   if (named && now.some((row) => row.id === named)) return named;
@@ -52,16 +55,17 @@ interface Filing {
   runId: string;
   name: string;
   before: Set<string>;
+  id?: string;
 }
 
 /** One file being filed: working, then "Filed: <contract>" with Open contract, or what went wrong. */
-function FilingRow({ filing, version, onOpen }: { filing: Filing; version?: string; onOpen?: (id: string) => void }) {
+function FilingRow({ filing, onOpen }: { filing: Filing; onOpen?: (id: string) => void }) {
   const run = useRun(filing.runId).data;
   const contracts = useCollection('contracts', { limit: 1000 }).data ?? [];
   const status = run?.status;
   const done = status === 'completed';
   const failed = status === 'failed' || status === 'stopped';
-  const id = done ? filedId(run, filing.before, contracts, version) : null;
+  const id = done ? filedId(run, filing.before, contracts, filing.id) : null;
   const row = id ? contracts.find((item) => item.id === id) : undefined;
   const error = failed ? ([...(run?.steps ?? [])].reverse().find((step) => step.error)?.error ?? 'It could not be filed.') : null;
   const facts = row ? [String(row.fields.title ?? ''), row.fields.end ? `ends ${formatDate(row.fields.end)}` : ''].filter(Boolean).join(' · ') : '';
@@ -145,10 +149,10 @@ export function DropZone({ mode = 'add', compact = false, version, onOpen }: { m
           for (let n = 2; taken.has(id); n += 1) id = `${base}-${n}`;
           taken.add(id);
         }
-        const before = new Set(taken);
+        const before = new Set((contracts ?? []).map((row) => row.id));
         const result = await runAction('add-contract', { file: path, ...(version ? { contract: version } : {}), ...(id ? { id } : {}) });
         if (result.kind === 'run') {
-          setFilings((current) => [...current, { runId: result.run.id, name: file.name, before }]);
+          setFilings((current) => [...current, { runId: result.run.id, name: file.name, before, id: version ?? id }]);
           if (id) setChains((current) => [...current, { runId: result.run.id, contract: id! }]);
         }
         added += 1;
@@ -265,7 +269,7 @@ export function DropZone({ mode = 'add', compact = false, version, onOpen }: { m
       {filings.length > 0 && (
         <div className="flex flex-col divide-y divide-border rounded-md border border-border" aria-live="polite">
           {filings.map((filing) => (
-            <FilingRow key={filing.runId} filing={filing} version={version} onOpen={onOpen} />
+            <FilingRow key={filing.runId} filing={filing} onOpen={onOpen} />
           ))}
         </div>
       )}

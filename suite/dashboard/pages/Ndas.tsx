@@ -21,6 +21,7 @@ import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';
 import { EmailRedline } from '../components/EmailRedline';
 import { Disclaimer, Verdict } from '../components/Marks';
+import { STOP } from '../components/RowActions';
 import { formatDate, text } from '../lib';
 
 export function Ndas() {
@@ -82,7 +83,7 @@ export function Ndas() {
             width: '120px',
             render: (item) =>
               text(item, 'nda') ? null : (
-                <span className="inline-flex justify-end" style={{ minWidth: 96 }}>
+                <span className="inline-flex justify-end" style={{ minWidth: 96 }} {...STOP}>
                   <WorkflowButton workflow="triage-nda" collection="contracts" record={item} inputs={{ contract: item.id }} size="sm">
                     Triage
                   </WorkflowButton>

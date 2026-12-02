@@ -142,7 +142,7 @@ export function Review() {
                       {text(selected, 'title') || selected.id}
                     </h2>
                     <p className="text-caption text-fg-secondary">
-                      {contractLabel(selected)} · {kindLabel(text(selected, 'kind'))} · {money(selected)}
+                      {[contractLabel(selected), kindLabel(text(selected, 'kind')), selected.fields.value == null ? '' : money(selected)].filter(Boolean).join(' · ')}
                     </p>
                   </div>
                   <Button variant="ghost" size="sm" onClick={() => setOpen(true)}>

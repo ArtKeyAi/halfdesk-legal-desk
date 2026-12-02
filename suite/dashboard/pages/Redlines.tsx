@@ -29,6 +29,7 @@ import {
 import { useState } from 'react';
 import { EmailRedline } from '../components/EmailRedline';
 import { Disclaimer, Severity } from '../components/Marks';
+import { STOP } from '../components/RowActions';
 import { contractLabel, formatDate, text } from '../lib';
 
 interface RedlineChange {
@@ -153,7 +154,7 @@ export function Redlines() {
             sortable: false,
             sticky: true,
             render: (file) => (
-              <span className="flex justify-end gap-1">
+              <span className="flex justify-end gap-1" {...STOP}>
                 <Button
                   variant="ghost"
                   size="sm"

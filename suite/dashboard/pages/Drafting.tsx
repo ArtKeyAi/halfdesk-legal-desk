@@ -32,6 +32,7 @@ import {
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { Disclaimer } from '../components/Marks';
+import { STOP } from '../components/RowActions';
 import { formatDate, kindLabel, money, text, todayIso, useProfile, type Profile } from '../lib';
 
 interface IntakeField {
@@ -212,16 +213,11 @@ export function Drafting() {
               sticky: true,
               width: '140px',
               render: (file) => (
-                <Button
-                  size="sm"
-                  variant="secondary"
-                  onClick={(event) => {
-                    event.stopPropagation();
-                    setUsing(file);
-                  }}
-                >
-                  Use template
-                </Button>
+                <span {...STOP}>
+                  <Button size="sm" variant="secondary" onClick={() => setUsing(file)}>
+                    Use template
+                  </Button>
+                </span>
               ),
             },
           ]}
@@ -248,7 +244,7 @@ export function Drafting() {
               sticky: true,
               width: '230px',
               render: (row) => (
-                <span className="flex justify-end gap-1" style={{ minWidth: 200 }}>
+                <span className="flex justify-end gap-1" style={{ minWidth: 200 }} {...STOP}>
                   <WorkflowButton workflow="tailor-draft" collection="contracts" record={row} inputs={{ contract: row.id }} size="sm">
                     Tailor
                   </WorkflowButton>

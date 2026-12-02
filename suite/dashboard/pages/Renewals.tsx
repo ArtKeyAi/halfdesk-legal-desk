@@ -25,6 +25,7 @@ import { useMemo, useState } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';
 import { Disclaimer, Due } from '../components/Marks';
+import { STOP } from '../components/RowActions';
 import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, sentence, text, useProfile } from '../lib';
 
 interface Renewal {
@@ -140,7 +141,7 @@ export function Renewals() {
               width: '150px',
               render: (item) =>
                 item.kind === 'renews' ? (
-                  <span className="inline-flex justify-end" style={{ minWidth: 130 }}>
+                  <span className="inline-flex justify-end" style={{ minWidth: 130 }} {...STOP}>
                     <WorkflowButton workflow="draft-notice" collection="contracts" record={item.row} inputs={{ contract: item.row.id, kind: 'non-renewal' }} size="sm">
                       Draft notice
                     </WorkflowButton>

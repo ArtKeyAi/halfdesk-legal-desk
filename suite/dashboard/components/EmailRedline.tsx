@@ -18,6 +18,7 @@ import {
 } from '@halfdesk/dashboard';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { contractLabel, text, useProfile } from '../lib';
+import { STOP } from './RowActions';
 
 const EMAIL = /[A-Z0-9._%+-]+@[A-Z0-9-]+(?:\.[A-Z0-9-]+)*\.[A-Z]{2,}/gi;
 
@@ -115,21 +116,16 @@ export function EmailRedline({ row, variant = 'secondary', size }: { row: Record
         <MailIcon aria-hidden />
         Email redline
       </Button>
-      <Dialog open={open} onOpenChange={setOpen}>
-        {/* Opened from a table row: clicks and Enter in here mustn't reach the row and open its sheet too. */}
-        <DialogContent
-          className="overflow-y-auto"
-          style={{ maxHeight: '85vh' }}
-          onClick={(event) => event.stopPropagation()}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') event.stopPropagation();
-          }}
-        >
-          <DialogTitle>Email the redline</DialogTitle>
-          <DialogDescription>Legal Desk writes a short cover note with the newest redline attached. Nothing is sent until you approve it.</DialogDescription>
-          <EmailForm row={row} onDone={() => setOpen(false)} />
-        </DialogContent>
-      </Dialog>
+      {/* Opened from a table row: clicks (the backdrop's too) and keys in the dialog mustn't reach the row. */}
+      <span {...STOP}>
+        <Dialog open={open} onOpenChange={setOpen}>
+          <DialogContent className="overflow-y-auto" style={{ maxHeight: '85vh' }}>
+            <DialogTitle>Email the redline</DialogTitle>
+            <DialogDescription>Legal Desk writes a short cover note with the newest redline attached. Nothing is sent until you approve it.</DialogDescription>
+            <EmailForm row={row} onDone={() => setOpen(false)} />
+          </DialogContent>
+        </Dialog>
+      </span>
     </>
   );
 }

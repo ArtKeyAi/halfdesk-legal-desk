@@ -58,7 +58,8 @@ function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: bo
     }
   }
   return (
-    <form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
+    <div className="flex flex-col gap-6">
+      <form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
       {creating && (
         <Field id="pos-title" label="Clause" hint="Such as: Audit rights">
           <Input id="pos-title" value={form.title ?? ''} onChange={(event) => set('title', event.target.value)} autoFocus />
@@ -81,13 +82,14 @@ function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: bo
           Save position
         </Button>
       </div>
+      </form>
       {row && (
         <section className="flex flex-col gap-2 border-t border-border pt-4">
           <h3 className="text-title-sm text-fg">Changes</h3>
           <RecordHistory collection="positions" id={row.id} />
         </section>
       )}
-    </form>
+    </div>
   );
 }
 

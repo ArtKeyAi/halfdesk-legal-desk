@@ -19,6 +19,7 @@ import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';
 import { Filter } from '../components/Filter';
 import { ContractStatus, DateCell, Disclaimer, Risk, Verdict, WRAP } from '../components/Marks';
+import { STOP } from '../components/RowActions';
 import { isIso, KIND_LABEL, kindLabel, money, num, sentence, text } from '../lib';
 
 const STATUSES = ['new', 'extracted', 'in review', 'reviewed', 'negotiating', 'draft', 'signed', 'active', 'expired', 'terminated', 'declined'];
@@ -134,7 +135,7 @@ export function Contracts() {
           { key: 'risk', title: 'Risk', width: '120px', value: (row) => ['critical', 'high', 'medium', 'low'].indexOf(text(row, 'risk')), render: (row) => (text(row, 'kind') === 'nda' && text(row, 'nda') ? <Verdict value={text(row, 'nda')} /> : <Risk value={text(row, 'risk')} />) },
           { key: 'value', title: 'Value', numeric: true, width: '100px', value: (row) => num(row, 'value') ?? -1, render: (row) => money(row) },
           { key: 'end', title: 'Ends', width: '115px', value: (row) => (isIso(text(row, 'end')) ? text(row, 'end') : 'No date'), render: (row) => <DateCell value={text(row, 'end')} /> },
-          { key: 'next', title: '', sortable: false, sticky: true, render: (row) => <span className="inline-flex justify-end"><NextStep row={row} size="sm" /></span> },
+          { key: 'next', title: '', sortable: false, sticky: true, render: (row) => <span className="inline-flex justify-end" {...STOP}><NextStep row={row} size="sm" /></span> },
         ]}
         empty={
           filtered ? (
