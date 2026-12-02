@@ -8,6 +8,6 @@
     "pack": "halfdesk pack"
   },
   "devDependencies": {
-    "halfdesk": "file:../../app/packages/cli/out/halfdesk-0.1.0.tgz"
+    "halfdesk": "file:../../app/packages/cli/out/halfdesk-0.1.1.tgz"
   }
 }
