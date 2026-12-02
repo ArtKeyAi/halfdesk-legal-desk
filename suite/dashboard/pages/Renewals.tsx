@@ -150,7 +150,7 @@ export function Renewals() {
           ]}
           empty={
             <EmptyState icon={CalendarIcon} title={window === 'all' ? 'No renewal dates yet' : `Nothing renews or ends in the next ${window} days`}>
-              Contracts show here once their end date and notice period are read. Try a longer window.
+              Contracts show here as soon as their end date is found, when they're added or when their key terms are read. Try a longer window.
             </EmptyState>
           }
         />

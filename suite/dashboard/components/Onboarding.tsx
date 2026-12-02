@@ -68,10 +68,17 @@ function Choice<T extends string>({ id, label, value, onChange, options, hint }:
   );
 }
 
-function Frame({ step, title, intro, children, actions }: { step: Step; title: string; intro: ReactNode; children?: ReactNode; actions: ReactNode }) {
+/** One step, as a form: Enter does what the step's primary button does (it's the submit button). */
+function Frame({ step, title, intro, children, actions, onSubmit }: { step: Step; title: string; intro: ReactNode; children?: ReactNode; actions: ReactNode; onSubmit: () => void }) {
   const index = STEPS.indexOf(step);
   return (
-    <div className="mx-auto flex w-full max-w-[640px] flex-col gap-8 py-8">
+    <form
+      className="mx-auto flex w-full max-w-[640px] flex-col gap-8 py-8"
+      onSubmit={(event) => {
+        event.preventDefault();
+        onSubmit();
+      }}
+    >
       <div className="flex flex-col gap-3">
         <p className="text-caption text-fg-tertiary tabular-nums">
           Step {index + 1} of {STEPS.length}
@@ -86,7 +93,7 @@ function Frame({ step, title, intro, children, actions }: { step: Step; title: s
       </div>
       {children && <div className="flex flex-col gap-5">{children}</div>}
       <div className="flex flex-wrap items-center gap-2">{actions}</div>
-    </div>
+    </form>
   );
 }
 
@@ -157,6 +164,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
     return (
       <Frame
         step={step}
+        onSubmit={() => draft.acknowledged && !busy && void next('organisation')}
         title="Your legal desk"
         intro={
           <div className="flex flex-col gap-3">
@@ -165,7 +173,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
           </div>
         }
         actions={
-          <Button variant="primary" disabled={!draft.acknowledged || busy} onClick={() => void next('organisation')}>
+          <Button type="submit" variant="primary" disabled={!draft.acknowledged || busy}>
             Set up my desk
           </Button>
         }
@@ -185,12 +193,13 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
     return (
       <Frame
         step={step}
+        onSubmit={() => String(draft.company ?? '').trim() && !busy && void next('playbook')}
         title="Your organisation"
         intro="Reviews take your side, drafts carry your name, and the playbook uses your law."
         actions={
           <>
             {back('welcome')}
-            <Button variant="primary" disabled={!String(draft.company ?? '').trim() || busy} onClick={() => void next('playbook')}>
+            <Button type="submit" variant="primary" disabled={!String(draft.company ?? '').trim() || busy}>
               Continue
             </Button>
           </>
@@ -239,16 +248,13 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
     return (
       <Frame
         step={step}
+        onSubmit={() => !busy && playbook.data && void next('connect', () => seedPlaybook(playbook.data!, dials))}
         title="Your playbook"
         intro="Every review checks contracts against your positions. Start from the standard playbook (15 clause types) and set the five positions that matter most. You can edit any of them later on Playbook."
         actions={
           <>
             {back('organisation')}
-            <Button
-              variant="primary"
-              disabled={busy || !playbook.data}
-              onClick={() => void next('connect', () => seedPlaybook(playbook.data!, dials))}
-            >
+            <Button type="submit" variant="primary" disabled={busy || !playbook.data}>
               {busy ? 'Writing your playbook…' : 'Use this playbook'}
             </Button>
           </>
@@ -269,12 +275,13 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
     return (
       <Frame
         step={step}
+        onSubmit={() => !busy && void next('start')}
         title="Email, if you want it"
         intro="Legal Desk works fully without it. With your mail server connected, you can email a redline or a contract for signature from the desk, and every email waits for your approval first."
         actions={
           <>
             {back('playbook')}
-            <Button variant="primary" disabled={busy} onClick={() => void next('start')}>
+            <Button type="submit" variant="primary" disabled={busy}>
               Continue
             </Button>
           </>
@@ -293,6 +300,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
   return (
     <Frame
       step={step}
+      onSubmit={() => !busy && void next('done' as Step)}
       title="Start with one contract"
       intro="Drop a contract you're working on, or try the sample NDA to see a verdict and a redline in a minute."
       actions={
@@ -301,7 +309,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
           <Button variant="secondary" onClick={() => void trySample()} disabled={sample !== null}>
             Try a sample NDA
           </Button>
-          <Button variant="primary" disabled={busy} onClick={() => void next('done' as Step)}>
+          <Button type="submit" variant="primary" disabled={busy}>
             Go to my desk
           </Button>
         </>

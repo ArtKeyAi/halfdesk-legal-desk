@@ -16,7 +16,7 @@ import {
   SelectValue,
   Skeleton,
 } from '@halfdesk/dashboard';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Disclaimer } from '../components/Marks';
 import { JURISDICTIONS, saveProfile } from '../components/Onboarding';
 import { useProfile, type Profile } from '../lib';
@@ -26,12 +26,17 @@ export function Settings() {
   const [form, setForm] = useState<Profile>({});
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const seeded = useRef(false);
+  // Filled once from the profile: a background run touching it later never wipes what's being typed.
   useEffect(() => {
-    if (profile) setForm(profile);
+    if (!profile || seeded.current) return;
+    seeded.current = true;
+    setForm(profile);
   }, [profile]);
   const set = (patch: Partial<Profile>) => setForm((current) => ({ ...current, ...patch }));
 
-  async function save() {
+  async function save(event?: FormEvent) {
+    event?.preventDefault();
     setError(null);
     setSaved(null);
     try {
@@ -51,7 +56,7 @@ export function Settings() {
         ) : profile === null ? (
           <p className="text-body text-fg-secondary">Not set up yet: the Desk walks you through it.</p>
         ) : (
-          <div className="flex flex-col gap-4">
+          <form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
               <Field id="s-company" label="Company name">
                 <Input id="s-company" value={String(form.company ?? '')} onChange={(event) => set({ company: event.target.value })} />
@@ -98,14 +103,14 @@ export function Settings() {
             {error && <Notice tone="failed">{error}</Notice>}
             {saved && <Notice>{saved}</Notice>}
             <div className="flex flex-wrap gap-2">
-              <Button variant="primary" onClick={() => void save()}>
+              <Button type="submit" variant="primary">
                 Save
               </Button>
               <Button variant="ghost" onClick={() => void saveProfile({ ...form, onboarding: 'welcome' }, body)}>
                 Run the setup again
               </Button>
             </div>
-          </div>
+          </form>
         )}
       </Section>
 

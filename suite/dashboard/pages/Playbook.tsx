@@ -17,7 +17,7 @@ import {
   useJsonFile,
   type RecordRow,
 } from '@halfdesk/dashboard';
-import { useEffect, useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Disclaimer } from '../components/Marks';
 import { seedPlaybook } from '../components/Onboarding';
 import { sentence, slug, text, useProfile } from '../lib';
@@ -34,15 +34,17 @@ const FIELDS: Array<[string, string, string]> = [
   ['fallback', 'Fallback language', 'What you offer if they push back. Never shown to the other side.'],
 ];
 
+// Keyed by the position, so it fills its form once: a background change to the playbook never wipes what's typed.
 function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: boolean; onDone: () => void }) {
-  const [form, setForm] = useState<Record<string, string>>({});
+  const [form, setForm] = useState<Record<string, string>>(() =>
+    row ? Object.fromEntries(Object.entries(row.fields).map(([key, value]) => [key, value === null || value === undefined ? '' : String(value)])) : { priority: 'should-have' },
+  );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  useEffect(() => {
-    setForm(row ? Object.fromEntries(Object.entries(row.fields).map(([key, value]) => [key, value === null || value === undefined ? '' : String(value)])) : { priority: 'should-have' });
-  }, [row]);
   const set = (key: string, value: string) => setForm((current) => ({ ...current, [key]: value }));
-  async function save() {
+  async function save(event?: FormEvent) {
+    event?.preventDefault();
+    if (busy || (creating && !(form.title ?? '').trim())) return;
     setBusy(true);
     setError(null);
     try {
@@ -56,7 +58,7 @@ function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: bo
     }
   }
   return (
-    <div className="flex flex-col gap-4">
+    <form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
       {creating && (
         <Field id="pos-title" label="Clause" hint="Such as: Audit rights">
           <Input id="pos-title" value={form.title ?? ''} onChange={(event) => set('title', event.target.value)} autoFocus />
@@ -75,7 +77,7 @@ function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: bo
       </Field>
       {error && <Notice tone="failed">{error}</Notice>}
       <div>
-        <Button variant="primary" disabled={busy || (creating && !(form.title ?? '').trim())} onClick={() => void save()}>
+        <Button type="submit" variant="primary" disabled={busy || (creating && !(form.title ?? '').trim())}>
           Save position
         </Button>
       </div>
@@ -85,7 +87,7 @@ function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: bo
           <RecordHistory collection="positions" id={row.id} />
         </section>
       )}
-    </div>
+    </form>
   );
 }
 
@@ -157,6 +159,7 @@ export function Playbook() {
       <Disclaimer />
       <Sheet open={row !== null || creating} onOpenChange={(value) => !value && (setShown(null), setCreating(false))} size="lg" title={creating ? 'New position' : text(row ?? undefined, 'title') || 'Position'} description={creating ? 'A clause type every review will check.' : text(row ?? undefined, 'appliesTo')}>
         <Editor
+          key={creating ? 'new' : (row?.id ?? 'none')}
           row={creating ? null : row}
           creating={creating}
           onDone={() => {

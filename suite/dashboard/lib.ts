@@ -71,8 +71,11 @@ export const KIND_LABEL: Record<string, string> = {
 export const kindLabel = (kind: string) => KIND_LABEL[kind] ?? (kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : '–');
 export const sentence = (value: string) => (value ? value.charAt(0).toUpperCase() + value.slice(1) : '–');
 
-/** Contracts that are in force or being negotiated: the ones whose dates matter. */
-export const LIVE = new Set(['signed', 'active', 'negotiating', 'reviewed', 'extracted']);
+/**
+ * Contracts whose dates matter: in force, being negotiated, or just added (the quick read already found their end and
+ * notice dates). Not drafts, and not ones that have ended or were declined.
+ */
+export const LIVE = new Set(['new', 'extracted', 'in review', 'reviewed', 'negotiating', 'signed', 'active']);
 
 // ---- The organisation's profile (desk/profile.md) -------------------------------------------------------------
 export interface Profile {

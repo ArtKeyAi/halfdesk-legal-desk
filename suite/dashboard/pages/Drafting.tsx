@@ -29,7 +29,7 @@ import {
   type DashboardFile,
   type RecordRow,
 } from '@halfdesk/dashboard';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { Disclaimer } from '../components/Marks';
 import { formatDate, kindLabel, money, text, todayIso, useProfile, type Profile } from '../lib';
@@ -67,16 +67,19 @@ function IntakeForm({ template, title, onDone }: { template: string; title: stri
   const [answers, setAnswers] = useState<Record<string, string | number | boolean>>({});
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const seeded = useRef(false);
 
+  // Fill in the defaults once, when the questions and the profile have both loaded. A background run that touches
+  // the profile or the template later must never reset the step or what was typed.
   useEffect(() => {
-    if (!intake.data) return;
+    if (seeded.current || !intake.data || profile === undefined) return;
+    seeded.current = true;
     const start: Record<string, string | number | boolean> = {};
     for (const group of intake.data.steps) for (const item of group.fields) {
       const value = resolve(item.default, profile);
       if (value !== undefined) start[item.id] = value;
     }
-    setAnswers(start);
-    setStep(0);
+    setAnswers((typed) => ({ ...start, ...typed }));
   }, [intake.data, profile]);
 
   if (intake.error) return <Notice tone="failed">{intake.error}</Notice>;
@@ -103,8 +106,15 @@ function IntakeForm({ template, title, onDone }: { template: string; title: stri
   }
 
   const set = (id: string, value: string | number | boolean) => setAnswers((all) => ({ ...all, [id]: value }));
+  // Enter goes on to the next step, or makes the draft on the last one, once the step is filled in.
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (busy || missing.length > 0) return;
+    if (last) void generate();
+    else setStep(step + 1);
+  }
   return (
-    <div className="flex flex-col gap-6">
+    <form className="flex flex-col gap-6" onSubmit={submit}>
       <div className="flex flex-col gap-1">
         <p className="text-caption text-fg-tertiary tabular-nums">
           Step {step + 1} of {steps.length}
@@ -151,19 +161,13 @@ function IntakeForm({ template, title, onDone }: { template: string; title: stri
             Back
           </Button>
         )}
-        {last ? (
-          <Button variant="primary" disabled={busy || missing.length > 0} onClick={() => void generate()}>
-            {busy ? 'Drafting…' : 'Generate draft'}
-          </Button>
-        ) : (
-          <Button variant="primary" disabled={missing.length > 0} onClick={() => setStep(step + 1)}>
-            Continue
-          </Button>
-        )}
+        <Button type="submit" variant="primary" disabled={busy || missing.length > 0}>
+          {last ? (busy ? 'Drafting…' : 'Generate draft') : 'Continue'}
+        </Button>
         {missing.length > 0 && <span className="text-caption text-fg-tertiary">Fill in {missing.map((item) => item.label.toLowerCase()).join(', ')} to go on.</span>}
       </div>
       <Disclaimer />
-    </div>
+    </form>
   );
 }
 
