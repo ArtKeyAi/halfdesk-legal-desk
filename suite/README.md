@@ -15,12 +15,12 @@ every renewal and deadline on time, runs compliance checklists and tracks what t
 | **Desk** | Your day: contracts to review, issues to escalate, what renews in 60 days, deadlines this week, and the main verbs. The first run walks you through setup. |
 | **Contracts** | The repository. Drop DOCX or PDF files: each is filed with its text, and the parties, dates, value, term, renewal, notice period and governing law are read at once. Search, filter by type, status and risk, tag. A contract opens with its key terms, clauses, issues, documents and versions. |
 | **Review** | Each finding against your playbook: the risk in plain words, their text against ours, the fallback, the comment the other side will see. Choose what goes in the redline, then **Make redline**. |
-| **NDAs** | A fast verdict per NDA: standard, needs changes, or escalate, with exactly what to change. |
+| **NDAs** | A fast verdict per NDA, dropped as a file or pasted as text: standard, needs changes, or escalate, with exactly what to change. |
 | **Redlines** | Word files with real tracked changes and a comment on each change, built in the counterparty's own document; comparisons of the other side's versions. |
 | **Drafting** | Templates (mutual and one-way NDA, services agreement, DPA, employee IP agreement, Bonterms NDA, notices of non-renewal and termination) with a guided intake that drafts a first version in Word. |
 | **Renewals** | What renews or ends in 30, 60 or 90 days, by the last day to give notice; every dated obligation; a weekday-morning deadline check. |
 | **Compliance** | Checklists labelled by jurisdiction: privacy policy (GDPR), privacy notice (California), DPA (GDPR Article 28), vendor security, website terms. |
-| **Requests** | The team's requests with priority, status and approvals, grouped by matter. |
+| **Requests** | The team's requests with priority, status and approvals, grouped by matter. Open one to change any of it by hand. |
 | **Playbook** | Your standard position, acceptable range, escalation point, preferred and fallback wording for 15 clause types. |
 
 ## Your contracts stay here

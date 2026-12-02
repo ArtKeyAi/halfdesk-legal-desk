@@ -8,6 +8,7 @@ This folder holds what's needed to build it:
 |---|---|
 | `suite/` | The AI Suite: what's validated, packed and imported. |
 | `vendor/` | `build.mjs` bundles the npm libraries the scripts use into `suite/lib/`; `demo.mjs` rebuilds the synthetic demo data; `sample.mjs` the onboarding's sample NDA; `licenses.mjs` the licence files; `adapt-skills.mjs` adapted the copied skills. |
+| `test/` | `npm test`: node tests for the quick read of a contract (`suite/lib/terms.mjs`), on synthetic fixtures. |
 | `test-sink/smtp-sink.mjs` | A fake mail server on 127.0.0.1:9640 for testing the `send-email` gate. Saves messages, delivers nothing. |
 | `PLAN.md`, `DECISIONS.md`, `STATUS.md` | The plan, the decisions made along the way, and where things stand. |
 | `THIRD_PARTY.md`, `third_party/` | What was copied or bundled from where, and the licence texts. |
