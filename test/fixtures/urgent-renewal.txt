@@ -1,0 +1,6 @@
+SERVICE AGREEMENT
+
+This Service Agreement ("Agreement") is entered into as of December 23, 2025 ("Effective Date") by and between Summit Robotics Sensors Inc. ("Vendor") and Northstar Robotics Inc. ("Customer").
+
+1. Term and Auto-Renewal. This Agreement has an initial term of twelve (12) months ending December 22, 2026 (Annual Value: USD 45,000). Thereafter, it automatically renews for one (1) year unless Customer gives written notice of non-renewal at least fifteen (15) days prior to expiration (by December 7, 2026).
+2. Governing Law. Governed by the laws of the State of Delaware.

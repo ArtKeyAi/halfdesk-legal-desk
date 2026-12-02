@@ -1,0 +1,9 @@
+MUTUAL NON-DISCLOSURE AGREEMENT
+
+This Mutual Non-Disclosure Agreement ("Agreement") is made as of December 2, 2026, by and between Northstar Robotics Inc., a Delaware corporation ("Northstar"), and Horizon Actuator Partner Corp., a Nevada corporation ("Partner").
+
+1. Purpose. The parties wish to explore a potential OEM robotics hardware supply partnership.
+2. Confidentiality & Perpetual Term. Each party agrees to hold the other party's Confidential Information in strict confidence in perpetuity, without expiration, regardless of whether such information qualifies as a trade secret. Standard residuals shall not apply, and Receiving Party may not retain archival backup copies.
+3. Non-Solicitation and Non-Compete Trap. For a period of five (5) years following the Effective Date, Northstar shall not directly or indirectly solicit, hire, or engage any employee, contractor, customer, or supplier of Partner, nor develop or market any robotic actuator product competing with Partner's catalog.
+4. No License & Remedies. Partner may obtain injunctive relief without posting bond, and Northstar waives any right to jury trial or consequential damages waiver.
+5. Governing Law. Governed by the laws of the State of Nevada.

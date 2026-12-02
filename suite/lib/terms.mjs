@@ -70,6 +70,60 @@ function parties(text) {
   return [first, second ? cleanParty(second[1]) : null].filter((name) => name && name.length >= 3 && name.length <= 100 && /[A-Za-z]/.test(name) && !/[{}[\]:_]/.test(name));
 }
 
+const LEGAL_WORDS = new Set(['the', 'and', 'of', 'inc', 'incorporated', 'llc', 'llp', 'lp', 'ltd', 'limited', 'co', 'corp', 'corporation', 'company', 'gmbh', 'plc', 'bv', 'sa', 'ag', 'pty', 'nv', 'srl', 'sas']);
+const nameWords = (name) => String(name ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((word) => word.length > 1 && !LEGAL_WORDS.has(word));
+
+/** How alike two company names are, from 0 to 1: the share of their words they have in common. */
+export function likeness(a, b) {
+  const one = new Set(nameWords(a));
+  const two = new Set(nameWords(b));
+  const shared = [...one].filter((word) => two.has(word)).length;
+  return shared === 0 ? 0 : shared / new Set([...one, ...two]).size;
+}
+
+/**
+ * The other party: of the names in the preamble, ours is the one most like our own name (a shared industry word such
+ * as "Robotics" isn't enough on its own), and the counterparty is the other one. With no name of ours to go by, the
+ * first party.
+ */
+export function counterpartyOf(names, ours = '') {
+  if (names.length === 0) return undefined;
+  if (nameWords(ours).length === 0) return names[0];
+  const scores = names.map((name) => likeness(name, ours));
+  const best = Math.max(...scores);
+  if (best === 0) return names[0];
+  const mine = scores.indexOf(best);
+  if (names.length === 1) return best >= 0.5 ? undefined : names[0];
+  // Two names as alike as each other to ours: we can't tell which is us, so say nothing rather than guess.
+  if (scores.filter((score) => score === best).length > 1) return undefined;
+  return names.find((_, index) => index !== mine);
+}
+
+const LENGTH = String.raw`((?:\w+(?:-\w+)?\s*\(\d+\)|\d+|one|two|three|four|five|twelve|twenty-four|thirty-six)\s*(?:years?|months?))`;
+const TERM_PATTERNS = [
+  new RegExp(String.raw`(?:initial term|term of this agreement|this agreement (?:shall|will) (?:remain in effect|continue|commence)[^.]{0,80}?for)\D{0,60}?${LENGTH}`, 'gi'),
+  new RegExp(String.raw`\bfor (?:a|an initial) (?:period|term) of\s+${LENGTH}`, 'gi'),
+];
+// A period that belongs to another duty, not to the agreement: a non-solicit, a non-compete, what survives the end,
+// a warranty, keeping records.
+const OTHER_DUTY = /solicit|compet|surviv|warrant|retain|records|(?:after|following) (?:the )?(?:termination|expiration|expiry)/i;
+
+/** The agreement's own term ("12 months"), skipping periods that belong to other duties in the same sentence. */
+export function termOf(text) {
+  for (const pattern of TERM_PATTERNS) {
+    for (const match of text.matchAll(pattern)) {
+      const at = match.index ?? 0;
+      let from = text.lastIndexOf('.', at - 2) + 1;
+      const before = text.lastIndexOf('.', from - 2) + 1;
+      if (from - before < 80) from = before; // a short heading just before it ("Non-Solicitation.") counts too
+      const next = text.indexOf('.', at + match[0].length);
+      const sentence = text.slice(from, next === -1 ? undefined : next);
+      if (!OTHER_DUTY.test(sentence)) return match;
+    }
+  }
+  return null;
+}
+
 /** The largest amount the contract names, with its currency. */
 function money(text) {
   let best = null;
@@ -107,11 +161,8 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
 
   const names = parties(text);
   if (names.length > 0) out.parties = names.join('; ');
-  const mine = ours.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 2 && !['inc', 'llc', 'ltd', 'the', 'and', 'co', 'corp', 'company', 'gmbh'].includes(w));
-  const isMine = (name) => mine.length > 0 && mine.some((w) => name.toLowerCase().includes(w));
-  const other = names.find((name) => !isMine(name)) ?? (names.length === 2 ? names[1] : names[0]);
+  const other = counterpartyOf(names, ours);
   if (other) out.counterparty = other;
-  else if (fileName) out.counterparty = undefined;
 
   const effective =
     text.match(new RegExp(`effective (?:as of|on|from)\\s+(?:the\\s+)?(${DATE})`, 'i')) ??
@@ -120,8 +171,7 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
     text.match(new RegExp(`(${DATE})\\s*\\(the "?Effective Date"?\\)`, 'i'));
   if (effective) out.effective = isoDate(effective[1]) ?? undefined;
 
-  const term = text.match(/(?:initial term|term of this agreement|this agreement (?:shall|will) (?:remain in effect|continue|commence)[^.]{0,80}?for)\D{0,60}?((?:\w+(?:-\w+)?\s*\(\d+\)|\d+|one|two|three|four|five|twelve|twenty-four|thirty-six)\s*(?:years?|months?))/i)
-    ?? text.match(/\bfor (?:a|an initial) (?:period|term) of\s+((?:\w+(?:-\w+)?\s*\(\d+\)|\d+|one|two|three|four|five|twelve|twenty-four|thirty-six)\s*(?:years?|months?))/i);
+  const term = termOf(text);
   if (term) {
     out.term = term[1].replace(/\s+/g, ' ').replace(/^(\w+)\s*\((\d+)\)/, '$2').trim();
     const months = termMonths(term[1]);
@@ -147,6 +197,8 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
     if (days && days <= 365) out.noticeDays = days;
   }
   if (out.end && out.noticeDays) out.noticeBy = addDays(out.end, -out.noticeDays);
+  // An NDA whose confidentiality never ends, and no other term: say so rather than leave it empty.
+  if (out.kind === 'nda' && !out.term && /\bin perpetuity\b|\bperpetual(?:ly)?\b|without expiration|\bindefinitely\b/i.test(text)) out.term = 'Perpetual';
 
   const law = text.match(/governed by(?:,? and (?:shall be )?construed (?:in accordance with|under),?)?\s+the (?:internal )?laws? of\s+(?:the\s+)?((?:State|Commonwealth|Province) of\s+)?([A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3})/);
   if (law) out.governingLaw = law[2].replace(/\s+(Without|And|Excluding|Except)\b.*$/, '').replace(/[.,;]+$/, '').trim();

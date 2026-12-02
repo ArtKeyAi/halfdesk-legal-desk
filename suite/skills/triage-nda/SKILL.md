@@ -18,7 +18,7 @@ Adapted for Legal Desk from Anthropic's `knowledge-work-plugins` legal plugin (A
 - **Verdict:** GREEN is `standard`, YELLOW `needs changes`, RED `escalate` (the contract's `nda` field).
 - **Write `contracts/<id>/nda-triage.md`** (the triage report below), with frontmatter `title`, `counterparty`, `verdict`, `changes` (a count), `mutual` (yes or no), `term`, `date`.
 - **One `issues` row per change to make**, following the redline-plan skill for `current` and `proposed` (id `<contract>--<n>`, severity negotiate or escalate, include true).
-- **Then the contract's row:** `kind` nda, `status` reviewed, `nda` (the verdict), `risk` (standard low, needs changes medium, escalate high), `issuesOpen`, and a one-sentence `summary` with the verdict.
+- **Then the contract's row:** `kind` nda, `status` reviewed, `nda` (the verdict), `side` (mutual only when the obligations really bind both parties, whatever the title says; otherwise other), `term` (as the report states it, such as "2 years" or "Perpetual"), `risk` (standard low, needs changes medium, escalate high), `issuesOpen`, and a one-sentence `summary` with the verdict.
 
 ---
 
