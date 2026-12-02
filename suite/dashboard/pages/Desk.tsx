@@ -1,5 +1,6 @@
 // The desk: what needs review, what renews and falls due, the risk across contracts, and the main verbs.
 import {
+  Approvals,
   BarChart,
   Button,
   formatCount,
@@ -123,6 +124,12 @@ function Home({ company, currency }: { company: string; currency: string }) {
           hint={waiting > 0 ? 'Emails to approve, questions' : 'Nothing to decide'}
         />
       </Metrics>
+
+      {waiting > 0 && (
+        <Section title="Waiting for you" description="Emails to approve, and questions from a running review.">
+          <Approvals />
+        </Section>
+      )}
 
       <Section title="Quick actions">
         <div className="flex flex-wrap items-start gap-2">

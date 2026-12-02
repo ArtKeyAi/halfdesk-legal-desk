@@ -197,3 +197,25 @@ Phase 2 (once the dev kit is READY):
 12. One real end-to-end run with Codex or OpenCode: Triage NDA on the sample, then Email redline to the fake sink; the
     send gate holds until approved.
 13. README (what it is, setup, keys, costs, not legal advice), THIRD_PARTY complete, `dashagent pack`, final report.
+
+## What shipped (2026-12-02), against the tasks above
+
+All 13 tasks are done, with these differences from the plan:
+
+- **Content (task 6):** the playbook has 15 positions (the 14 clause types plus NDAs). There are 8 templates:
+  - written for the suite: mutual NDA, one-way NDA, services agreement (which covers the consulting and contractor
+    cases), DPA, notice of non-renewal and notice of termination;
+  - CC0: the Bonterms Mutual NDA cover page and GitHub's employee IP agreement.
+
+  A SaaS order form template was dropped; the services agreement and DPA cover the common needs. There are 5
+  checklists.
+- **Workflows:** 15. Three were added to the table above: `read-new` (read every new contract), `send-for-signature`
+  (the signature-request skill's home) and `vendor-check` (counterparty overview). The daily deadline check is an
+  action schedule on `scan-deadlines`, not a workflow.
+- **Actions:** 8, as planned. `add-contract` gained an optional `id` input, so a dropped NDA can go straight to triage.
+- **Layout:** the helper libraries live in `suite/lib/` rather than `suite/scripts/lib/`, so the import review doesn't
+  list them as scripts without an action.
+- **Checks (task 10):** the `impeccable` and `break-ui` skills weren't run as skills. The pages were checked by hand
+  against DESIGN.md from screenshots, and against the dev kit's worst-case data (`--data worst`), which found and fixed
+  overflowing tag chips, table cells and row buttons.
+- **End to end (task 12):** run with Codex in the test app; see STATUS.md for exactly what was and wasn't proven.

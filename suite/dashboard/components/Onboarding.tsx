@@ -2,6 +2,7 @@
 // dials, email (optional), and a first quick win. Each step saves desk/profile.md, so a reload resumes it.
 import {
   ActionButton,
+  Approvals,
   Button,
   Field,
   Input,
@@ -15,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
   upsertRecord,
+  useApprovals,
   useJsonFile,
   writeFile,
 } from '@dashagent/dashboard';
@@ -112,6 +114,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
   const [sample, setSample] = useState<{ runId: string } | null>(null);
   const [sampleNote, setSampleNote] = useState<string | null>(null);
   const playbook = useJsonFile<PlaybookFile>('playbook/default.json');
+  const asking = (useApprovals().data ?? []).length > 0;
   const set = (patch: Partial<Profile>) => setDraft((current) => ({ ...current, ...patch }));
   const jurisdiction = JURISDICTIONS.find((item) => item.value === draft.jurisdiction);
 
@@ -306,6 +309,7 @@ export function Onboarding({ profile }: { profile: Profile | null }) {
     >
       <DropZone compact />
       {sampleNote && <Notice>{sampleNote}</Notice>}
+      {asking && <Approvals />}
       {sample && <ThenTriage runId={sample.runId} contract="sample-acme-nda" onDone={() => undefined} />}
       {error && <Notice tone="failed">{error}</Notice>}
     </Frame>
