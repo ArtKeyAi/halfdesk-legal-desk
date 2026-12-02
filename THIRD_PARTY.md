@@ -39,7 +39,7 @@ Nothing in the bundles was modified. They make no network requests except nodema
 |---|---|---|---|
 | `esbuild` | 0.25.0 | MIT | bundling `lib/*.mjs` |
 | `pdf-lib` (with `@pdf-lib/standard-fonts`, Adobe Core14 AFM metrics: notice allowed by SUITE-RULES) | 1.17.1 | MIT | writing the demo PDFs in `vendor/pdf.mjs`; demo data never ships |
-| `dashagent` CLI | 0.1.0 | Apache-2.0 | the dev kit |
+| `halfdesk` CLI | 0.1.0 | Apache-2.0 | the dev kit |
 
 ## Considered and not used
 

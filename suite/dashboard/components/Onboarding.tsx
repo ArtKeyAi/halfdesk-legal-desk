@@ -19,7 +19,7 @@ import {
   useApprovals,
   useJsonFile,
   writeFile,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState, type ReactNode } from 'react';
 import { frontmatter, PROFILE_PATH, todayIso, type Profile } from '../lib';
 import { DropZone, ThenTriage } from './DropZone';

@@ -1,5 +1,5 @@
 // Shared helpers for Legal Desk's pages: row fields, dates, money and the organisation's profile.
-import { formatMoney, useDocument, useFiles, type InputValue, type RecordRow } from '@dashagent/dashboard';
+import { formatMoney, useDocument, useFiles, type InputValue, type RecordRow } from '@halfdesk/dashboard';
 
 export const text = (row: RecordRow | undefined, key: string): string => {
   const value = row?.fields[key];

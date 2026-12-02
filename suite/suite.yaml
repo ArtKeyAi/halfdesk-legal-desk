@@ -1,10 +1,10 @@
-# Legal Desk: an in-house legal workspace. "npx dashagent docs reference" describes every key.
+# Legal Desk: an in-house legal workspace. "npx halfdesk docs reference" describes every key.
 # Contracts stay in this folder. Scripts never use the network, except send-email, which waits for a person's approval.
 # The demo data (data/, contracts/, compliance/, requests/, reminders/, briefs/, desk/, inbox/) is made up and never ships.
 name: Legal Desk
 description: Your in-house legal desk. Files contracts and reads their terms, reviews them against your playbook, triages NDAs, writes tracked-changes redlines, drafts from templates and keeps renewals on time.
 version: 1.0.0
-author: Dashagent
+author: Halfdesk
 license: Apache-2.0
 minTier: standard
 

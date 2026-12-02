@@ -28,7 +28,7 @@ import {
   writeFile,
   type DashboardFile,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useEffect, useState } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { Disclaimer } from '../components/Marks';

@@ -1,7 +1,7 @@
 // Adds contracts: drop DOCX or PDF files here, choose them, or put them in the inbox folder. Each file is written to
 // inbox/ (as base64 text: the frame writes text only) and filed by the add-contract action, which reads its text and
 // the terms it can find without an agent. In "nda" mode, a dropped NDA goes straight on to Triage NDA.
-import { ActionButton, Button, formatBytes, InboxIcon, Notice, revealFile, runAction, startRun, useCollection, useFiles, useRun, writeFile, type DashboardFile } from '@dashagent/dashboard';
+import { ActionButton, Button, formatBytes, InboxIcon, Notice, revealFile, runAction, startRun, useCollection, useFiles, useRun, writeFile, type DashboardFile } from '@halfdesk/dashboard';
 import { useEffect, useRef, useState, type DragEvent } from 'react';
 import { slug } from '../lib';
 

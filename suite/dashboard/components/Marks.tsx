@@ -1,5 +1,5 @@
 // Small marks that carry state with the status colours only: severity, risk, NDA verdicts and statuses.
-import { StatusDot, type RecordRow } from '@dashagent/dashboard';
+import { StatusDot, type RecordRow } from '@halfdesk/dashboard';
 import { DISCLAIMER, sentence, text } from '../lib';
 
 type Tone = 'running' | 'waiting' | 'failed' | 'idle';

@@ -1,5 +1,5 @@
 {
   "yaml.schemas": {
-    "./node_modules/dashagent/dist/suite.schema.json": "suite/suite.yaml"
+    "./node_modules/halfdesk/dist/suite.schema.json": "suite/suite.yaml"
   }
 }

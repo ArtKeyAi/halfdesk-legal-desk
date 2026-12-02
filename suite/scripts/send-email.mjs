@@ -30,7 +30,7 @@ if (attach) {
   }
   if (!existsSync(path) || !statSync(path).isFile()) fail(`There's no ${attach} to attach. Nothing was sent.`);
   if (statSync(path).size > 15_000_000) fail(`${attach} is over 15 MB, too big to email. Nothing was sent.`);
-  if (/(^|[\\/])(\.dashagent|\.dashagent-dev|\.git|\.env)/.test(attach)) fail(`${attach} can't be attached. Nothing was sent.`);
+  if (/(^|[\\/])(\.halfdesk|\.halfdesk-dev|\.git|\.env)/.test(attach)) fail(`${attach} can't be attached. Nothing was sent.`);
   attachment = { filename: basename(path), path };
 }
 

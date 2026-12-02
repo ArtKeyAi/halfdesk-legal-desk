@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
   Skeleton,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useEffect, useState } from 'react';
 import { Disclaimer } from '../components/Marks';
 import { JURISDICTIONS, saveProfile } from '../components/Onboarding';

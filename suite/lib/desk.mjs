@@ -22,7 +22,7 @@ export function args(argv = process.argv.slice(2)) {
 
 /** The collections' rows, as the app hands them to an action ({} when it runs alone). */
 export function records() {
-  const file = process.env.DASHAGENT_RECORDS_IN;
+  const file = process.env.HALFDESK_RECORDS_IN;
   if (!file || !existsSync(file)) return {};
   try {
     return JSON.parse(readFileSync(file, 'utf8'));
@@ -34,14 +34,14 @@ export function records() {
 /** Upserts (merging fields) or deletes a row. Without the app, the change is printed instead. */
 export function change(collection, op, id, fields) {
   const line = op === 'delete' ? { collection, op, id } : { collection, op, id, fields };
-  const out = process.env.DASHAGENT_RECORDS_OUT;
+  const out = process.env.HALFDESK_RECORDS_OUT;
   if (out) appendFileSync(out, `${JSON.stringify(line)}\n`);
   else console.log(`(record) ${JSON.stringify(line)}`);
 }
 
 function writeOutput(output) {
   if (output === undefined) return;
-  const file = process.env.DASHAGENT_OUTPUT;
+  const file = process.env.HALFDESK_OUTPUT;
   if (file) writeFileSync(file, JSON.stringify(output, null, 2));
 }
 

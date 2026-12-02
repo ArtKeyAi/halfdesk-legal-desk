@@ -17,7 +17,7 @@ import {
   Toolbar,
   useCollection,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useMemo, useState } from 'react';
 import { ContractSheet, NextStep } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';

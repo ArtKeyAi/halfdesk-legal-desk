@@ -20,7 +20,7 @@ import {
   useSchedules,
   WorkflowButton,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useMemo, useState } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';

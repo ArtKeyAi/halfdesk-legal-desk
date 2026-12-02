@@ -24,7 +24,7 @@ import {
   useJsonFile,
   WorkflowButton,
   type DashboardFile,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { Disclaimer, Severity } from '../components/Marks';
 import { contractLabel, formatDate, text } from '../lib';

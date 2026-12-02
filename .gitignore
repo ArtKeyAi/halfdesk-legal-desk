@@ -1,8 +1,8 @@
 node_modules/
-.dashagent-dev/
+.halfdesk-dev/
 *.dsuite
 .test/
 vendor/node_modules/
 test-sink/received/
 test-sink/*.log
-.dashagent-dev-server.log
+.halfdesk-dev-server.log

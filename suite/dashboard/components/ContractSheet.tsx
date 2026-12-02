@@ -23,7 +23,7 @@ import {
   WorkflowButton,
   type DashboardFile,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useMemo, useState, type ReactNode } from 'react';
 import { daysUntil, formatDate, isIso, kindLabel, money, num, relativeDays, sentence, text } from '../lib';
 import { useDeskState } from './DeskState';

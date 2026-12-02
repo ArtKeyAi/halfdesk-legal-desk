@@ -23,7 +23,7 @@ import {
   useFiles,
   WorkflowButton,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { Disclaimer, Due } from '../components/Marks';
 import { formatDate, sentence, text, todayIso } from '../lib';

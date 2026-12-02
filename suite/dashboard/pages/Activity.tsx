@@ -1,5 +1,5 @@
 // Under the hood: what waits for you and what ran, for when you want the details.
-import { Approvals, History, Page, Section } from '@dashagent/dashboard';
+import { Approvals, History, Page, Section } from '@halfdesk/dashboard';
 
 export function Activity() {
   return (

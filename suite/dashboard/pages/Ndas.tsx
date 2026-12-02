@@ -15,7 +15,7 @@ import {
   usePages,
   WorkflowButton,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';

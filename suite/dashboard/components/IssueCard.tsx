@@ -1,5 +1,5 @@
 // One review finding: the risk in plain words, their text against ours, the fallback, and the decisions on it.
-import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Switch, TextDiff, upsertRecord, type RecordRow } from '@dashagent/dashboard';
+import { Badge, Button, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, Switch, TextDiff, upsertRecord, type RecordRow } from '@halfdesk/dashboard';
 import { useState } from 'react';
 import { flag, sentence, text } from '../lib';
 import { Severity } from './Marks';

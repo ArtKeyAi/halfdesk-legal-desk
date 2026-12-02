@@ -1,5 +1,5 @@
 {
-  "extends": "dashagent/dist/sdk/tsconfig.check.json",
+  "extends": "halfdesk/dist/sdk/tsconfig.check.json",
   "include": [
     "suite/dashboard"
   ]

@@ -42,7 +42,7 @@ function run(script, args, env = {}) {
   const out = join(dir, 'out.jsonl');
   writeFileSync(input, JSON.stringify(Object.fromEntries(names.map((name) => [name, [...store[name]].map(([id, fields]) => ({ ...fields, id }))]))));
   writeFileSync(out, '');
-  const stdout = execFileSync(process.execPath, [`scripts/${script}.mjs`, ...args], { env: { ...process.env, DASHAGENT_RECORDS_IN: input, DASHAGENT_RECORDS_OUT: out, LEGAL_DESK_TODAY: TODAY, ...env }, encoding: 'utf8' });
+  const stdout = execFileSync(process.execPath, [`scripts/${script}.mjs`, ...args], { env: { ...process.env, HALFDESK_RECORDS_IN: input, HALFDESK_RECORDS_OUT: out, LEGAL_DESK_TODAY: TODAY, ...env }, encoding: 'utf8' });
   for (const line of readFileSync(out, 'utf8').split('\n').filter(Boolean)) {
     const change = JSON.parse(line);
     if (change.op === 'delete') remove(change.collection, change.id);

@@ -16,7 +16,7 @@ import {
   useCollection,
   useJsonFile,
   type RecordRow,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { useEffect, useState } from 'react';
 import { Disclaimer } from '../components/Marks';
 import { seedPlaybook } from '../components/Onboarding';

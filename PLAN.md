@@ -174,11 +174,11 @@ legal-desk/                 developer files: PLAN, STATUS, DECISIONS, THIRD_PART
 
 Phase 2 (once the dev kit is READY):
 
-1. `dashagent new` the project; move this plan's files in; `git init` already done.
+1. `halfdesk new` the project; move this plan's files in; `git init` already done.
 2. Vendor: `vendor/` build, both bundles, their licences; THIRD_PARTY entries.
-3. `suite.yaml`: collections, bundle, outputs, actions, workflows, keys, parameters; `dashagent validate` green.
+3. `suite.yaml`: collections, bundle, outputs, actions, workflows, keys, parameters; `halfdesk validate` green.
 4. Scripts: `add-contract` (+ the quick extraction), `make-redline`, `compare-versions`, `generate-draft`,
-   `scan-deadlines`, `send-email`, `remove-contract`, `check-email`; each run with `dashagent run` on fixtures.
+   `scan-deadlines`, `send-email`, `remove-contract`, `check-email`; each run with `halfdesk run` on fixtures.
 5. Skills: copy and adapt the nine from Anthropic; write `extract-terms`, `redline-plan`, `draft-from-template`;
    `AGENTS.md` SOP.
 6. Content: `playbook/default.json` (12 clause types), 7 templates (mutual NDA, one-way NDA, consulting agreement,
@@ -192,11 +192,11 @@ Phase 2 (once the dev kit is READY):
 9. Fake SMTP sink in `test-sink/` on 127.0.0.1:9640.
 10. Screenshots of every page and the onboarding, light and dark, at 1024, 1280 and 1920; review against DESIGN.md;
     `break-ui` on the Contracts, Review and Renewals tables.
-11. Test instance import (`DASHAGENT_TEST_INSTANCE=1`, data under `.test\`): Setup and Connect show only real
+11. Test instance import (`HALFDESK_TEST_INSTANCE=1`, data under `.test\`): Setup and Connect show only real
     blockers; the onboarding works.
 12. One real end-to-end run with Codex or OpenCode: Triage NDA on the sample, then Email redline to the fake sink; the
     send gate holds until approved.
-13. README (what it is, setup, keys, costs, not legal advice), THIRD_PARTY complete, `dashagent pack`, final report.
+13. README (what it is, setup, keys, costs, not legal advice), THIRD_PARTY complete, `halfdesk pack`, final report.
 
 ## What shipped (2026-12-02), against the tasks above
 

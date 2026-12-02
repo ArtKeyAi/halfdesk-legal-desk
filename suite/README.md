@@ -25,14 +25,14 @@ every renewal and deadline on time, runs compliance checklists and tracks what t
 
 ## Your contracts stay here
 
-Contracts live in this suite's folder on your computer. Only the AI agent you choose in Dashagent reads them, when
+Contracts live in this suite's folder on your computer. Only the AI agent you choose in Halfdesk reads them, when
 you start a review. Nothing leaves your computer except an email you approve: **every email (a redline, a contract
 for signature, the deadline digest) waits at a `send` approval**, and removing a contract waits at a `delete`
 approval. The scripts that read Word and PDF files, write redlines and compare versions run locally with no network.
 
 ## Setup
 
-1. Import the suite in Dashagent. There are no required keys or tools.
+1. Import the suite in Halfdesk. There are no required keys or tools.
 2. Open it: the Desk's first run asks for your organisation, sets up your playbook with five quick questions, and
    offers a sample NDA so you see a verdict and a redline in a minute.
 3. Drop your contracts on the Desk or Contracts (or put them in the `inbox/` folder and add them).

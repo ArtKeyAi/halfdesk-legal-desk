@@ -13,10 +13,10 @@ This folder holds what's needed to build it:
 | `THIRD_PARTY.md`, `third_party/` | What was copied or bundled from where, and the licence texts. |
 
 ```sh
-npm install                       # the dashagent CLI
-npx dashagent validate            # check it the way the app will
-npx dashagent dev --port 9641     # the dashboard on demo, empty or worst data
+npm install                       # the halfdesk CLI
+npx halfdesk validate            # check it the way the app will
+npx halfdesk dev --port 9641     # the dashboard on demo, empty or worst data
 cd vendor && npm install --ignore-scripts && node build.mjs && cd ..   # rebuild the bundles
 node vendor/demo.mjs              # rebuild the demo data
-npx dashagent pack                # the .dsuite (no data, no keys)
+npx halfdesk pack                # the .dsuite (no data, no keys)
 ```

@@ -17,7 +17,7 @@ import {
   StatusDot,
   useApprovals,
   useSuite,
-} from '@dashagent/dashboard';
+} from '@halfdesk/dashboard';
 import { DeskStateProvider } from './components/DeskState';
 import { useProfile } from './lib';
 import { Activity } from './pages/Activity';
