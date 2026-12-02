@@ -118,7 +118,8 @@ export function EmailRedline({ row, variant = 'secondary', size }: { row: Record
       <Dialog open={open} onOpenChange={setOpen}>
         {/* Opened from a table row: clicks and Enter in here mustn't reach the row and open its sheet too. */}
         <DialogContent
-          className="max-h-[85vh] overflow-y-auto"
+          className="overflow-y-auto"
+          style={{ maxHeight: '85vh' }}
           onClick={(event) => event.stopPropagation()}
           onKeyDown={(event) => {
             if (event.key === 'Enter') event.stopPropagation();
