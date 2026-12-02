@@ -4,8 +4,21 @@
 - **Checks:** `validate` is green (types, build, styles) on the latest CLI (`31d2…`).
 - **Package:** `legal-desk-1.0.0.dsuite` is packed (74 files, 1.2 MB, no demo data).
 - **Docs:** `README.md`, `THIRD_PARTY.md`, `third_party/` and `suite/THIRD_PARTY_LICENSES.md` are written.
-- **Screenshots:** every page and the onboarding, light and dark, at 1024, 1280 and 1920, on demo, empty and worst data,
-  are in `screenshots/`, with the test app's own in `screenshots/app/`.
+- **Screenshots** are in `screenshots/`, all without errors:
+  - `final/` is the final code: all 12 pages at 1024 dark, at 1920 light and at 1280 on empty data, plus Requests,
+    Compliance, Drafting and Renewals at 1280 light;
+  - the 1280 light demo set, the worst-data runs and the onboarding welcome step are at the top level;
+  - `app/` holds the test app's own screens.
+- **Screenshots looked at:**
+  - every page at 1280 light demo;
+  - Desk, Contracts and Review dark at 1280;
+  - Desk, Contracts and Review at 1024; Desk and Renewals at 1920;
+  - Contracts, Review, Renewals and Requests on worst data;
+  - from `final/`: Requests, Drafting, Renewals, Compliance and NDAs at 1024 dark, Review at 1920 and Contracts on
+    empty data;
+  - in the app, onboarding steps 1 to 5.
+
+  The rest of `final/` was captured without errors but not opened.
 
 **Test-app import (build `c92de75`).** The import review was clean: 8 scripts, all of them actions, and 5 optional
 keys. Nothing was undeclared once the helper libraries moved to `lib/`. It opened straight to the dashboard on its
@@ -23,12 +36,15 @@ Check email settings, and Try a sample NDA filing the file and starting Triage N
   had 0 errors.
 - The instance is stopped. I stored no keys, so there are no keychain entries to remove.
 
-**Not tested:**
+**Not tested** (the test app was taken by Sales Desk when I could do a second session):
+- A clean first run from the packed `.dsuite`. The folder import carried the demo data and a profile, so the
+  onboarding was tested through "Run the setup again", not on an empty folder.
 - A completed agent review or NDA triage in the app, so the agent's issues rows and its redline in the app are
   untested. The scripts' redlines are tested on DOCX and PDF, and the triage skill path is the same as review.
 - A real SMTP send from the app. Approving a gate is the user's call; the script itself sent to the fake sink in
   Phase 2.
-- Drag and drop from the desktop into the frame.
+- Drag and drop, or the file picker, into the frame (the drop zone). Adding contracts through the inbox folder and the
+  sample were tested.
 
 **Blockers:** none.
 
