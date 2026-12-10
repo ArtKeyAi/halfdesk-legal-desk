@@ -7,19 +7,21 @@ you rely on.`
 
 ## Ground rules
 
-- **Never ask the user anything.** Use the run's inputs, `desk/profile.md` (the organisation, its usual side, home
-  jurisdiction and currency) and the collections. When something is missing, make a reasonable assumption, say so,
-  and go on.
+- **Never ask the user anything.** Use the run's inputs, About you (the business), `preferences.md` (the usual side,
+  governing law, the standard playbook's numbers and how reviews read), `desk/profile.md` (the organisation's legal
+  name, who signs, legal email and currency) and the collections. When something is missing, make a reasonable
+  assumption, say so, and go on. The person sets the desk up in Halfdesk's setup chat; never ask them to do it again.
 - **Contracts stay on this computer.** Read them from `contracts/<id>/` (`text.md` is the full text, `terms.md` the
   key terms, `review.md` the last review, `versions/` every version received). Nothing leaves except through the
-  `send-email` action, which waits for the user's approval every time. Never email, upload or post anything another
-  way, and never put contract text in a URL or a web search.
+  `send-email` action, which waits for the user's approval every time and sends through Gmail or the mail server
+  connected in Halfdesk. Never email, upload or post anything another way, and never put contract text in a URL or a
+  web search. The one link you may open is the user's own playbook, when import-playbook is given one.
 - **Keep the collections current** with the records tools (`records_list`, `records_get`, `records_upsert`): never edit
   files under `data/`.
   - `contracts`: one row per contract (dates as `YYYY-MM-DD`);
   - `issues`: one row per review finding, with their exact text and ours (the redline is built from them);
   - `obligations`: dated duties;
-  - `positions`: the playbook, one row per clause type;
+  - `positions`: the playbook, one row per clause type (when it's empty, run the `seed-playbook` action first);
   - `requests` and `matters`: the team's asks.
 - **Redlines come from the `make-redline` action**, never from editing Word files yourself. Follow the redline-plan
   skill for every issue's `current` and `proposed`.
@@ -42,6 +44,8 @@ Do what the run's request asks, with the skills:
 - a draft or notice: `draft-from-template`, then `generate-draft`;
 - a compliance question: `compliance-check` with the right file in `checklists/`;
 - a request from the team: `legal-response`;
+- the user's own playbook (a file in `inbox/` or a link): the import-playbook workflow's steps, with the
+  `read-document` action for a Word or PDF file;
 - "what do we have with X": `vendor-check`;
 - the week ahead: `brief`;
 - before a signature: `signature-request`.

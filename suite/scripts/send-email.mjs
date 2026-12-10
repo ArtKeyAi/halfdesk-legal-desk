@@ -1,11 +1,13 @@
 // Send email: `node scripts/send-email.mjs --to <address> --subject <text> --body <text> [--attach <file>]`.
 // The one thing in Legal Desk that leaves the computer. It runs only after a person approves its send gate, and only
-// it gets SMTP_USER and SMTP_PASS. It sends over SMTP with nodemailer (bundled in lib/mail.mjs), then keeps a copy of
-// what was sent (without the attachment) in outbox/. With the dev kit's placeholder settings it sends nothing and
-// writes the email to outbox/ instead.
+// it gets the mail password (SMTP_PASSWORD or GMAIL_APP_PASSWORD). It sends through Gmail or your mail server, whichever
+// is connected (lib/mailer.mjs; with neither, Halfdesk pauses the run and asks for the mail server), over SMTP with
+// nodemailer (bundled in lib/mail.mjs), then keeps a copy of what was sent (without the attachment) in outbox/. With
+// the dev kit's placeholder settings it sends nothing and writes the email to outbox/ instead.
 import { existsSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
 import { args, done, fail, frontmatter, inside, slug, today, writeText } from '../lib/desk.mjs';
+import { mailService, placeholder } from '../lib/mailer.mjs';
 
 const { to, subject, body, attach } = args();
 const addresses = String(to ?? '')
@@ -34,9 +36,8 @@ if (attach) {
   attachment = { filename: basename(path), path };
 }
 
-const host = process.env.SMTP_HOST?.trim();
-const port = Number(process.env.SMTP_PORT) || 587;
-const from = process.env.SMTP_FROM?.trim() || process.env.SMTP_USER?.trim();
+const mail = await mailService({ wait: true });
+const from = mail?.from ?? '';
 const stamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19);
 const record = (status) =>
   writeText(
@@ -44,17 +45,17 @@ const record = (status) =>
     `${frontmatter({ title: subject, to: addresses.join(', '), from: from ?? '', attachment: attach ?? '', status, date: today() })}\n${body}\n`,
   );
 
-if (!host) fail('Email isn\'t set up: add your mail server under Connect (Mail server, Send from, user name and password). Nothing was sent.');
-if (host.startsWith('dev-placeholder')) {
+if (!mail) fail('Email isn\'t connected: connect Gmail or your mail server in Settings, under Email. Nothing was sent.');
+if (placeholder(mail.host) || placeholder(mail.user)) {
   record('not sent (dev placeholder settings)');
   done(`Dev mode: the email to ${addresses.join(', ')} was written to outbox/, not sent.`, { to: addresses, subject, attach: attach ?? null, sent: false });
   process.exit(0);
 }
-if (!from || !EMAIL.test(from)) fail('Set "Send from" under Connect to the address emails come from. Nothing was sent.');
+if (!from || !EMAIL.test(from)) fail(`Set the address emails come from (${mail.via === 'Gmail' ? 'your Gmail address' : 'the mail server\'s From address'}) in Settings, under Email. Nothing was sent.`);
+if (mail.via === 'Gmail' && !mail.pass) fail('Gmail needs its app password: connect Gmail again in Settings, under Email. Nothing was sent.');
 
 const { createTransport } = await import('../lib/mail.mjs');
-const user = process.env.SMTP_USER?.trim();
-const pass = process.env.SMTP_PASS;
+const { host, port, user, pass } = mail;
 const transport = createTransport({
   host,
   port,
@@ -68,7 +69,7 @@ let info;
 try {
   info = await transport.sendMail({ from, to: addresses, subject, text: body, attachments: attachment ? [attachment] : [] });
 } catch (error) {
-  fail(`The mail server refused it: ${String(error.message).split('\n')[0].slice(0, 200)}. Nothing was sent.`);
+  fail(`${mail.via === 'Gmail' ? 'Gmail' : 'The mail server'} refused it: ${String(error.message).split('\n')[0].slice(0, 200)}. Nothing was sent.`);
 }
 record('sent');
-done(`Sent "${subject}" to ${addresses.join(', ')}${attachment ? ` with ${attachment.filename}` : ''}.`, { to: addresses, subject, attach: attach ?? null, sent: true, id: info?.messageId ?? null });
+done(`Sent "${subject}" to ${addresses.join(', ')}${attachment ? ` with ${attachment.filename}` : ''}, through ${mail.via}.`, { to: addresses, subject, attach: attach ?? null, sent: true, id: info?.messageId ?? null });

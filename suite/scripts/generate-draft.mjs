@@ -6,7 +6,7 @@
 //   Word again (draft.md becomes source.docx; any other name keeps its own, such as notice-non-renewal.docx).
 // Templates use {{field}}, {{#if field}}…{{/if}}, {{#if field=value}}…{{/if}} and {{#unless field}}…{{/unless}}.
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { args, change, companyName, done, fail, frontmatter, inside, listFiles, markdownToDocx, profile, readDocument, records, slug, today, unique, writeText } from '../lib/desk.mjs';
+import { args, change, companyName, done, fail, frontmatter, inside, listFiles, markdownToDocx, preferences, profile, readDocument, records, slug, today, unique, writeText } from '../lib/desk.mjs';
 
 const input = args();
 const rows = records();
@@ -84,8 +84,8 @@ if (input.answers) {
     fail(`Couldn't read the answers in ${input.answers}: ${error.message}`);
   }
 }
-// The profile fills what the intake left empty.
-const defaults = { today_long: longDate(today()), our_company: me.company, our_address: me.address, our_signatory: me.signatory, our_title: me.signatoryTitle, governing_law: me.jurisdictionLabel ?? me.jurisdiction, currency: me.currency, today: today() };
+// The profile and the preferences fill what the intake left empty.
+const defaults = { today_long: longDate(today()), our_company: me.company, our_address: me.address, our_signatory: me.signatory, our_title: me.signatoryTitle, governing_law: preferences().governingLaw, currency: me.currency, today: today() };
 for (const [key, value] of Object.entries(defaults)) if (!truthy(answers[key]) && truthy(value)) answers[key] = value;
 for (const key of Object.keys(answers)) if (/date$/.test(key) && /^\d{4}-\d{2}-\d{2}$/.test(String(answers[key]))) answers[`${key}_long`] = longDate(answers[key]);
 

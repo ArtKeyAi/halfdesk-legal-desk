@@ -12,7 +12,7 @@ description: Draft or adjust a contract or notice in Legal Desk from its templat
 - **Templates:** `templates/<id>.md` (frontmatter: title, kind, jurisdiction, source, licence; the body uses
   `{{field}}` and `{{#if field}}…{{/if}}`), with their questions in `templates/<id>.intake.json`.
 - **A generated draft:** `contracts/<id>/draft.md`, and the answers it was filled with in `contracts/<id>/intake.json`.
-- **The playbook:** the `positions` collection. **The organisation:** `desk/profile.md`.
+- **The playbook:** the `positions` collection. **The organisation:** `desk/profile.md` (legal name, who signs) and About you; the governing law is in `preferences.md`.
 
 ## Tailor a draft (`tailor-draft`)
 

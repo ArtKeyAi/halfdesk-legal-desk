@@ -11,7 +11,7 @@ description: Read a contract in Legal Desk and record its key terms (parties, da
 
 `contract`: the id. Read `contracts/<id>/text.md` (the whole text), the contract's row in `contracts`, and the
 quick read in `contracts/<id>/terms.md` if it has `quick: true` (found by patterns: check each value, don't trust it).
-`desk/profile.md` says which party is us.
+About you and `desk/profile.md` say which party is us.
 
 ## Find
 

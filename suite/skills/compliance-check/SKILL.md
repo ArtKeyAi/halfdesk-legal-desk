@@ -8,10 +8,10 @@ argument-hint: "<action or initiative to check>"
 
 Adapted for Legal Desk from Anthropic's `knowledge-work-plugins` legal plugin (Apache-2.0); see THIRD_PARTY.md.
 
-- **Never ask the user anything.** The run's inputs, `desk/profile.md` (the organisation: company, usual side, jurisdiction, currency) and the collections are your context. If something is missing, make a reasonable assumption, say so in what you write, and go on.
+- **Never ask the user anything.** The run's inputs, About you (the business), `preferences.md`, `desk/profile.md` (the organisation: legal name, who signs, legal email, currency) and the collections are your context. If something is missing, make a reasonable assumption, say so in what you write, and go on.
 - **Local only.** Legal Desk has no connectors: skip every step below that mentions `~~` tools, a CLM, email, chat, calendars or cloud storage. Contracts are in `contracts/<id>/` (`text.md` is the full text, `terms.md` the key terms).
-- **The playbook is the `positions` collection** (`records_list` on `positions`): one row per clause type with `standard`, `acceptable`, `escalate`, `preferred` and `fallback`. There is no `legal.local.md`. If `positions` is empty, use `playbook/default.json` and say the review used the default playbook.
-- **Taste** is in `preferences.md`: negotiation style (balanced, firm, accommodating), comment style (plain English, formal), review depth (key clauses, every clause).
+- **The playbook is the `positions` collection** (`records_list` on `positions`): one row per clause type with `standard`, `acceptable`, `escalate`, `preferred` and `fallback`. There is no `legal.local.md`. If `positions` is empty, run the `seed-playbook` action (the standard playbook, set to the preferences) and say the review used the default playbook.
+- **Preferences** are in `preferences.md`: the usual side (customer, vendor, both), governing law, the standard playbook's numbers, negotiation style (balanced, firm, accommodating), comment style (plain English, formal), review depth (key clauses, every clause). A desk set up before 1.1.0 may have the side and the law only in `desk/profile.md`.
 - **Information, not legal advice.** Start every document you write with the line `> Information, not legal advice. Have a qualified lawyer check anything you rely on.`
 - **Plain words.** Write for a busy business owner: short sentences, no Latin, the risk in one or two lines.
 - **Inputs:** `checklist` (a file in `checklists/`) and `document` (a contract id, so `contracts/<id>/text.md`, or a file path).

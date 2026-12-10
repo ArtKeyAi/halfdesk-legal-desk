@@ -2,41 +2,86 @@
 # Contracts stay in this folder. Scripts never use the network, except send-email, which waits for a person's approval.
 # The demo data (data/, contracts/, compliance/, requests/, reminders/, briefs/, desk/, inbox/) is made up and never ships.
 name: Legal Desk
-description: Your in-house legal desk. Files contracts and reads their terms, reviews them against your playbook, triages NDAs, writes tracked-changes redlines, drafts from templates and keeps renewals on time.
-version: 1.0.0
+description: Your in-house legal desk. Reviews contracts against your playbook, triages NDAs, writes redlines and keeps renewals on time.
+version: 1.1.0
 author: Halfdesk
 license: Apache-2.0
 minTier: standard
 
-keys:
-  SMTP_HOST:
-    title: Mail server
-    description: Your outgoing mail server, such as smtp.fastmail.com. Only used to email redlines, contracts and the reminder digest, each after your approval.
-    required: false
-    secret: false
-  SMTP_PORT:
-    title: Mail server port
-    description: Usually 587 (STARTTLS) or 465 (TLS).
-    required: false
-    secret: false
-  SMTP_FROM:
-    title: Send from
-    description: The address emails come from, such as legal@yourcompany.com.
-    required: false
-    secret: false
-  SMTP_USER:
-    title: Mail user name
-    description: The user name for the mail server. Only the send-email action gets it, after its approval.
-    required: false
-  SMTP_PASS:
-    title: Mail password
-    description: The password or app password for the mail server. Only the send-email action gets it, after its approval.
-    required: false
+# Setup: Halfdesk's setup chat asks for these ("npx halfdesk docs services"); the suite draws no onboarding of its own.
+# "About you" gives agents the business. The answers are parameters (preferences.md), which scripts read too; the
+# organisation's legal name, signatory and legal email stay in desk/profile.md, edited on Settings.
+profile: [business]
+features:
+  - id: review
+    title: Review contracts
+    unlocks: Each contract checked against your playbook, with a Word redline of the changes.
+  - id: ndas
+    title: Triage NDAs
+    unlocks: A verdict on every NDA, and exactly what to change.
+  - id: renewals
+    title: Keep renewals on time
+    unlocks: Every notice date and deadline, before it passes.
+  - id: drafting
+    title: Draft from templates
+    unlocks: NDAs, services agreements and notices, drafted in Word from a few answers.
+  - id: email
+    title: Email redlines and contracts
+    unlocks: Redlines and contracts go out from your address after you approve each one.
+    needs: [[gmail, smtp]]
+    recommended: false
+services:
+  # Gmail sends through its mail server (smtp.gmail.com) with an app password: the same mail code as smtp.
+  gmail: { key: [GMAIL_ADDRESS, GMAIL_APP_PASSWORD] }
+  smtp: { key: [SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASSWORD, EMAIL_FROM] }
+setup:
+  questions:
+    - { ask: 'Usually, which side are you on?', choices: [customer, vendor, both], default: customer, saves: side }
+    - { ask: 'Which law should your contracts use?', saves: governingLaw }
+    - { ask: 'Cap liability at how many months of fees?', choices: [6, 12, 24], default: 12, saves: capMonths }
+    - { ask: 'How many years should an NDA last?', choices: [1, 2, 3, 5], default: 2, saves: ndaYears }
+    - { ask: 'Invoices due within how many days?', choices: [15, 30, 45, 60], default: 30, saves: netDays }
+    - { ask: "How many days' notice do you need to stop a renewal?", choices: [30, 60, 90], default: 60, saves: noticeDays }
+    - { ask: 'How hard should redlines push back?', choices: [balanced, firm, accommodating], default: balanced, saves: negotiation }
+    - { ask: 'Have a playbook of your own? Paste its link.', saves: playbookLink }
+  firstWin: { run: try-sample, title: Triage a sample NDA }
 
 requirements:
-  notes: Reads DOCX and PDF files on this computer. Scanned PDFs without a text layer can't be read; run them through OCR first. Emailing is optional and needs a mail server.
+  notes: Reads DOCX and PDF files on this computer. Scanned PDFs without a text layer can't be read; run them through OCR first. Emailing is optional and needs Gmail or a mail server.
 
 parameters:
+  side:
+    type: choice
+    title: Usually, we are the
+    description: The side reviews take when a contract doesn't make it obvious.
+    options: [customer, vendor, both]
+    default: customer
+  governingLaw:
+    type: text
+    title: Governing law
+    description: 'The law your drafts and playbook ask for, such as "the State of Delaware" or "England and Wales".'
+  capMonths:
+    type: number
+    title: Liability cap (months of fees)
+    description: The standard playbook's cap on liability.
+    default: 12
+  ndaYears:
+    type: number
+    title: NDA term (years)
+    default: 2
+  netDays:
+    type: number
+    title: Payment terms (days)
+    default: 30
+  noticeDays:
+    type: number
+    title: Renewal notice (days)
+    description: The notice you need to stop a renewal.
+    default: 60
+  playbookLink:
+    type: text
+    title: Your playbook's link
+    description: A link to your own playbook, which Import on Playbook reads.
   negotiation:
     type: choice
     title: Negotiation style
@@ -235,13 +280,13 @@ actions:
     timeout: 60
   check-email:
     title: Check email settings
-    description: Says which email settings are set up, never their values.
+    description: Says whether Gmail or your mail server is connected, and the address emails come from. Never a password.
     run: scripts/check-email.mjs
     quick: true
     timeout: 20
   send-email:
     title: Send email
-    description: Emails a redline, a contract or the reminder digest, with the file attached.
+    description: Emails a redline, a contract or the reminder digest, with the file attached, through Gmail or your mail server.
     run: scripts/send-email.mjs
     args: ['--to', '{{inputs.to}}', '--subject', '{{inputs.subject}}', '--body', '{{inputs.body}}', '--attach', '{{inputs.attach}}']
     inputs:
@@ -250,8 +295,21 @@ actions:
       body: { type: longText, title: Message, required: true }
       attach: { type: text, title: Attachment, description: 'A file in the suite folder, such as contracts/acme-msa/redline-1.docx.' }
     gate: { kind: send, label: Send the email and its attachment outside your computer }
-    keys: [SMTP_USER, SMTP_PASS]
+    keys: [SMTP_PASSWORD, GMAIL_APP_PASSWORD]
     timeout: 60
+  seed-playbook:
+    title: Use the standard playbook
+    description: Adds the standard positions for 15 clause types, set to your preferences. A position you have is never changed.
+    run: scripts/seed-playbook.mjs
+    timeout: 60
+  read-document:
+    title: Read document
+    description: Writes a Word or PDF file from the inbox as Markdown beside it, so it can be read. It files nothing.
+    run: scripts/read-document.mjs
+    args: ['--file', '{{inputs.file}}']
+    inputs:
+      file: { type: text, title: File, description: 'A DOCX or PDF in inbox/, such as inbox/playbook.docx.', required: true }
+    timeout: 120
   remove-contract:
     title: Remove contract
     description: Deletes a contract's folder, its issues and obligations, and its row.
@@ -291,8 +349,8 @@ workflows:
       side: { type: choice, title: We are, options: [from the profile, customer, vendor, mutual, employer, licensee, licensor], default: from the profile }
       focus: { type: text, title: Focus, description: 'Anything to look at closely, such as "data protection" or "we need to exit early".' }
     instructions: >-
-      Use the review-contract skill on the contract in the inputs, with the playbook in the positions collection, the
-      legal-risk-assessment skill for severity and the redline-plan skill for the wording of each change. Write
+      Use the review-contract skill on the contract in the inputs, with the playbook in the positions collection (run
+      the seed-playbook action first if it's empty), the legal-risk-assessment skill for severity and the redline-plan skill for the wording of each change. Write
       contracts/<contract>/review.md, add one row per finding to the issues collection, and update the contract's row
       (status reviewed, risk, issuesOpen). If the contract has no terms.md yet, use the extract-terms skill first.
       Then run the make-redline action for the contract, and end with one line on the risk and the top issue.
@@ -305,9 +363,38 @@ workflows:
       contract: { type: text, title: NDA, description: "The contract's id.", required: true }
     instructions: >-
       Use the triage-nda skill on the contract in the inputs, with the confidentiality and nda positions in the
-      positions collection. Write contracts/<contract>/nda-triage.md, set the contract's nda verdict, kind nda and
+      positions collection (run the seed-playbook action first if it's empty). Write contracts/<contract>/nda-triage.md, set the contract's nda verdict, kind nda and
       status reviewed, and add an issues row for each change to make. If there are changes, run the make-redline
       action for the contract.
+    tier: standard
+    maxTurns: 30
+  try-sample:
+    title: Try a sample NDA
+    description: Files a made-up NDA from Acme Robotics and triages it against your playbook, with a verdict and a redline.
+    instructions: >-
+      Run the seed-playbook action (it adds the standard positions that are missing and changes none). Unless the
+      contracts collection already has sample-acme-nda, run the add-contract action with file
+      samples/sample-nda.docx.b64 and id sample-acme-nda. Then use the triage-nda skill on sample-acme-nda, with the
+      confidentiality and nda positions in the positions collection: write contracts/sample-acme-nda/nda-triage.md,
+      set the contract's nda verdict, kind nda and status reviewed, and add an issues row for each change to make. If
+      there are changes, run the make-redline action for it. End with one line: the verdict and the most important
+      change, and that it's a made-up sample.
+    tier: standard
+    maxTurns: 30
+  import-playbook:
+    title: Import your playbook
+    description: Turns your own playbook, a file or a link, into the positions every review checks against.
+    inputs:
+      source: { type: text, title: Playbook, description: 'A file in inbox/ (Import on Playbook brings one in), or a link to your playbook.', required: true }
+    instructions: >-
+      Read the playbook in the inputs. A .docx or .pdf file in inbox/: run the read-document action on it, then read
+      the Markdown file it writes. A .md or .txt file: read it. A link: open it with your web tool; if you can't open
+      it, say so in one line (save it as Word or PDF and use Import on Playbook) and stop. For each clause type the
+      playbook takes a position on, upsert a row in the positions collection with clause (the clause of the matching
+      position in playbook/default.json when there is one, else a short lowercase name), title, standard, acceptable,
+      escalate, preferred, fallback, priority (must-have, should-have or nice-to-have) and appliesTo, in the
+      playbook's own words. Leave a field empty when it says nothing on it, and keep the positions it doesn't cover.
+      End with one line: how many positions it set, and the clauses.
     tier: standard
     maxTurns: 30
   review-changes:

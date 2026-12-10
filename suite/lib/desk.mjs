@@ -133,11 +133,10 @@ export function termMonths(text) {
   return match[2] === 'year' ? count * 12 : count;
 }
 
-/** The organisation's profile (desk/profile.md frontmatter), or {}. */
-export function profile() {
-  const file = 'desk/profile.md';
+/** A Markdown file's frontmatter as plain text values, or {} when there's no file or no frontmatter. */
+function frontFields(file) {
   if (!existsSync(file)) return {};
-  const text = readFileSync(file, 'utf8');
+  const text = readFileSync(file, 'utf8').replace(/^﻿/, '');
   const front = text.match(/^---\r?\n([\s\S]*?)\r?\n---/);
   if (!front) return {};
   const out = {};
@@ -146,6 +145,34 @@ export function profile() {
     if (match) out[match[1]] = match[2].replace(/^["']|["']$/g, '').trim();
   }
   return out;
+}
+
+/** The organisation's profile (desk/profile.md frontmatter: legal name, who signs, legal email, currency), or {}. */
+export function profile() {
+  return frontFields('desk/profile.md');
+}
+
+/**
+ * The preferences people pick in the setup chat or on Settings (the parameters, in preferences.md): the usual side,
+ * the governing law and the playbook's numbers. A desk from before 1.1.0 kept them in desk/profile.md, which still
+ * counts while a preference isn't set.
+ */
+export function preferences() {
+  const saved = frontFields('preferences.md');
+  const old = profile();
+  const pick = (name, oldName, fallback) => saved[name] || old[oldName] || fallback;
+  const number = (name, oldName, fallback) => {
+    const value = Number(pick(name, oldName, fallback));
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  };
+  return {
+    side: pick('side', 'side', 'customer'),
+    governingLaw: pick('governingLaw', 'jurisdictionLabel', '') || old.jurisdiction || '',
+    capMonths: number('capMonths', 'cap_months', 12),
+    ndaYears: number('ndaYears', 'nda_years', 2),
+    netDays: number('netDays', 'net_days', 30),
+    noticeDays: number('noticeDays', 'notice_days', 60),
+  };
 }
 
 /** YAML frontmatter from plain values (strings quoted, numbers and booleans as they are). */

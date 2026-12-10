@@ -1,5 +1,5 @@
 {
-  "about": "Legal Desk's standard playbook: common commercial positions for a small business, written for this suite. The onboarding fills the {{...}} values from its five questions and writes each position to the positions collection, where you edit it. Information, not legal advice.",
+  "about": "Legal Desk's standard playbook: common commercial positions for a small business, written for this suite. The seed-playbook action fills the {{...}} values from your preferences (the setup's questions) and writes each position to the positions collection, where you edit it. Information, not legal advice.",
   "positions": [
     {
       "clause": "limitation of liability",

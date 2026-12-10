@@ -1,4 +1,4 @@
-// Writes suite/samples/sample-nda.docx.b64: the onboarding's "Try a sample NDA", a made-up NDA with a few things
+// Writes suite/samples/sample-nda.docx.b64: the setup's "Triage a sample NDA", a made-up NDA with a few things
 // a playbook would flag. Stored as base64 text because a dashboard can only copy text files.
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -27,5 +27,5 @@ Acme Robotics, Inc.: ____________________
 
 Counterparty: ____________________`;
 writeFileSync('samples/sample-nda.docx.b64', Buffer.from(await markdownToDocx(text, { title: 'Mutual Nondisclosure Agreement' })).toString('base64') + '\n');
-writeFileSync('samples/README.md', '# Samples\n\n`sample-nda.docx.b64` is a made-up mutual NDA from "Acme Robotics, Inc." (base64 of a .docx). The onboarding\'s "Try a sample NDA" adds it to the inbox and triages it, so you can see a verdict and a redline before using your own contracts.\n');
+writeFileSync('samples/README.md', '# Samples\n\n`sample-nda.docx.b64` is a made-up mutual NDA from "Acme Robotics, Inc." (base64 of a .docx). The setup\'s first result and the Desk\'s "Try a sample NDA" (the `try-sample` workflow) file it and triage it, so you can see a verdict and a redline before using your own contracts.\n');
 console.log('sample written');

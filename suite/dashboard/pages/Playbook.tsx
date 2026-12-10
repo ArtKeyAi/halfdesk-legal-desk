@@ -1,30 +1,33 @@
 // The playbook: your standard position per clause type, which every review checks against. Edit any of them here.
+// It starts from the standard playbook (the seed-playbook action, set to your preferences) or from your own: a file
+// you import, or the link you gave in the setup, which the import-playbook workflow turns into positions.
 import {
+  ActionButton,
   BookIcon,
   Button,
   EmptyState,
   Field,
+  ImportButton,
   Input,
   Notice,
   Page,
   RecordHistory,
   Segmented,
   Sheet,
+  startRun,
   Table,
   Textarea,
   upsertRecord,
   useCollection,
-  useJsonFile,
+  WorkflowButton,
+  type ImportedFile,
   type RecordRow,
 } from '@halfdesk/dashboard';
 import { useState, type FormEvent } from 'react';
 import { Disclaimer } from '../components/Marks';
-import { seedPlaybook } from '../components/Onboarding';
-import { sentence, slug, text, useProfile } from '../lib';
+import { sentence, slug, text, usePreferences } from '../lib';
 
-interface PlaybookFile {
-  positions: Array<Record<string, string>>;
-}
+const PLAYBOOK_FILES = ['docx', 'pdf', 'md', 'txt'];
 
 const FIELDS: Array<[string, string, string]> = [
   ['standard', 'Standard position', 'What you ask for, and accept without discussion.'],
@@ -95,40 +98,60 @@ function Editor({ row, creating, onDone }: { row: RecordRow | null; creating: bo
 
 export function Playbook() {
   const positions = useCollection('positions', { limit: 1000 });
-  const playbook = useJsonFile<PlaybookFile>('playbook/default.json');
-  const { profile } = useProfile();
+  const { playbookLink } = usePreferences();
   const [shown, setShown] = useState<string | null>(null);
   const [creating, setCreating] = useState(false);
-  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const rows = positions.data ?? [];
   const row = rows.find((item) => item.id === shown) ?? null;
 
-  async function seed() {
-    if (!playbook.data) return;
-    setBusy(true);
+  // An imported file lands in inbox/; the agent reads it and writes the positions.
+  async function importFile(files: ImportedFile[]) {
+    const file = files[0];
+    if (!file) return;
     setError(null);
     try {
-      const dials = { cap_months: String(profile?.cap_months ?? 12), nda_years: String(profile?.nda_years ?? 2), net_days: String(profile?.net_days ?? 30), notice_days: String(profile?.notice_days ?? 60), governing_law: String(profile?.jurisdictionLabel ?? 'your home jurisdiction') };
-      await seedPlaybook(playbook.data, dials);
+      await startRun({ workflow: 'import-playbook', inputs: { source: file.path } });
+      setNote(`Reading ${file.name}: its positions appear here as they're written, and the standard ones you have stay.`);
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
-    } finally {
-      setBusy(false);
     }
   }
+  const importButton = (
+    <ImportButton accept={PLAYBOOK_FILES} multiple={false} title="Import your playbook" onImport={importFile} variant="secondary">
+      Import your playbook
+    </ImportButton>
+  );
 
   return (
     <Page
       title="Playbook"
       description="Your standard positions. Every review and NDA triage checks contracts against them, and redlines use your preferred language."
       actions={
-        <Button variant="primary" onClick={() => setCreating(true)}>
-          Add position
-        </Button>
+        <>
+          {importButton}
+          <Button variant="primary" onClick={() => setCreating(true)}>
+            Add position
+          </Button>
+        </>
       }
     >
       {(positions.error || error) && <Notice tone="failed">{positions.error ?? error}</Notice>}
+      {note && <Notice>{note}</Notice>}
+      {playbookLink && (
+        <Notice
+          action={
+            <WorkflowButton workflow="import-playbook" inputs={{ source: playbookLink }} size="sm">
+              Import from your link
+            </WorkflowButton>
+          }
+        >
+          <span className="block max-w-md truncate" title={playbookLink}>
+            Your playbook's link: {playbookLink}
+          </span>
+        </Notice>
+      )}
       <Table<RecordRow>
         rows={rows}
         loading={positions.loading}
@@ -149,12 +172,15 @@ export function Playbook() {
             icon={BookIcon}
             title="No playbook yet"
             action={
-              <Button onClick={() => void seed()} disabled={busy || !playbook.data}>
-                {busy ? 'Writing…' : 'Start from the standard playbook'}
-              </Button>
+              <div className="flex flex-wrap justify-center gap-2">
+                <ActionButton name="seed-playbook" variant="primary">
+                  Start from the standard playbook
+                </ActionButton>
+                {importButton}
+              </div>
             }
           >
-            Reviews check contracts against your positions. Start from the standard one (15 clause types) and edit it to fit.
+            Reviews check contracts against your positions. Start from the standard one (15 clause types, set to your preferences) and edit it to fit, or import your own.
           </EmptyState>
         }
       />

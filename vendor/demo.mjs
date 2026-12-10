@@ -62,7 +62,6 @@ writeText(
   'desk/profile.md',
   `${frontmatter({
     company,
-    role: 'in-house team',
     side: 'customer',
     jurisdiction: 'US-Oregon',
     jurisdictionLabel: 'the State of Oregon',
@@ -75,13 +74,11 @@ writeText(
     nda_years: 2,
     net_days: 30,
     notice_days: 60,
-    acknowledged: true,
-    onboarding: 'done',
     updated: TODAY,
   })}\nHarbor & Pine Coffee Co. roasts coffee in Portland, Oregon, runs three cafés and sells wholesale to bakeries and grocers. Legal work is handled by the operations team, with outside counsel for anything escalated.\n`,
 );
 
-// ---- The playbook, as the onboarding writes it ----------------------------------------------------------------
+// ---- The playbook, as seed-playbook writes it ------------------------------------------------------------------
 const dials = { cap_months: '12', nda_years: '2', net_days: '30', notice_days: '60', governing_law: 'the State of Oregon' };
 const playbook = JSON.parse(readFileSync('playbook/default.json', 'utf8'));
 clock = Date.parse('2026-10-20T16:00:00Z');

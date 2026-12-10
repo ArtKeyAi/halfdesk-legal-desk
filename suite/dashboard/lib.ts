@@ -1,5 +1,5 @@
 // Shared helpers for Legal Desk's pages: row fields, dates, money and the organisation's profile.
-import { formatMoney, useDocument, useFiles, type InputValue, type RecordRow } from '@halfdesk/dashboard';
+import { formatMoney, useDocument, useFiles, useParameters, writeFile, type InputValue, type RecordRow } from '@halfdesk/dashboard';
 
 export const text = (row: RecordRow | undefined, key: string): string => {
   const value = row?.fields[key];
@@ -78,9 +78,10 @@ export const sentence = (value: string) => (value ? value.charAt(0).toUpperCase(
 export const LIVE = new Set(['new', 'extracted', 'in review', 'reviewed', 'negotiating', 'signed', 'active']);
 
 // ---- The organisation's profile (desk/profile.md) -------------------------------------------------------------
+// Its legal name, who signs, the legal email and the currency, edited on Settings. Desks from before 1.1.0 also kept
+// the side, the jurisdiction and the playbook's numbers here; those are preferences now (usePreferences).
 export interface Profile {
   company?: string;
-  role?: string;
   side?: string;
   jurisdiction?: string;
   jurisdictionLabel?: string;
@@ -93,12 +94,16 @@ export interface Profile {
   nda_years?: number;
   net_days?: number;
   notice_days?: number;
-  acknowledged?: boolean;
-  onboarding?: string;
   [key: string]: InputValue | undefined | unknown;
 }
 
 export const PROFILE_PATH = 'desk/profile.md';
+
+export async function saveProfile(profile: Profile, body = '') {
+  // The first-run fields of the old onboarding go: the setup chat replaced it.
+  const { onboarding: _step, acknowledged: _ack, ...fields } = profile;
+  await writeFile({ path: PROFILE_PATH, text: `${frontmatter({ ...fields, updated: todayIso() })}\n${body || 'Your organisation, as Legal Desk and its agents see it. Edit it in Settings.'}\n` });
+}
 
 /** The profile, `null` while there is none (first run), `undefined` while loading. */
 export function useProfile(): { profile: Profile | null | undefined; body: string; error: string | null } {
@@ -110,6 +115,46 @@ export function useProfile(): { profile: Profile | null | undefined; body: strin
   if (!exists) return { profile: null, body: '', error: null };
   if (doc.data === undefined) return { profile: undefined, body: '', error: doc.error };
   return { profile: (doc.data.fields ?? {}) as Profile, body: doc.data.body ?? '', error: null };
+}
+
+export interface Preferences {
+  side: string;
+  governingLaw: string;
+  capMonths: number;
+  ndaYears: number;
+  netDays: number;
+  noticeDays: number;
+  playbookLink: string;
+  /** False while the parameters or the profile are still loading. */
+  ready: boolean;
+}
+
+/**
+ * The preferences the setup chat asks (parameters, changed on Settings): the usual side, the governing law, the
+ * standard playbook's numbers and a link to the person's own playbook. Before 1.1.0 they lived in desk/profile.md,
+ * which still counts while a preference isn't set. The same order as the scripts' preferences().
+ */
+export function usePreferences(): Preferences {
+  const parameters = useParameters();
+  const saved = useProfile().profile;
+  const values = parameters.data?.values ?? {};
+  const old = saved ?? {};
+  const pick = (name: string, oldName: string, fallback: string) => String(values[name] || old[oldName] || fallback);
+  const number = (name: string, oldName: string, fallback: number) => {
+    const value = Number(pick(name, oldName, String(fallback)));
+    return Number.isFinite(value) && value > 0 ? value : fallback;
+  };
+  return {
+    side: pick('side', 'side', 'customer'),
+    governingLaw: pick('governingLaw', 'jurisdictionLabel', '') || String(old.jurisdiction ?? ''),
+    capMonths: number('capMonths', 'cap_months', 12),
+    ndaYears: number('ndaYears', 'nda_years', 2),
+    netDays: number('netDays', 'net_days', 30),
+    noticeDays: number('noticeDays', 'notice_days', 60),
+    playbookLink: String(values.playbookLink ?? '').trim(),
+    // A failed read counts as loaded: the defaults then apply.
+    ready: (parameters.data !== undefined || parameters.error !== null) && saved !== undefined,
+  };
 }
 
 /** YAML frontmatter from plain values, as the scripts write it. */

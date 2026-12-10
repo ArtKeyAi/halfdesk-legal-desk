@@ -1,6 +1,5 @@
 ---
 company: "Harbor & Pine Coffee Co."
-role: "in-house team"
 side: "customer"
 jurisdiction: "US-Oregon"
 jurisdictionLabel: "the State of Oregon"
@@ -13,8 +12,6 @@ cap_months: 12
 nda_years: 2
 net_days: 30
 notice_days: 60
-acknowledged: true
-onboarding: "done"
 updated: "2026-12-01"
 ---
 

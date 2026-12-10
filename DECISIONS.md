@@ -56,3 +56,28 @@
     them with their counts (documents have fields; JSON files don't) and agents can read what was placed.
 20. **Comments in a redline carry only the rationale**, never our fallback or internal risk rating: the other side
     reads them.
+21. **The setup chat replaces the Desk's onboarding (1.1.0, M11), superseding 7, 8, 15 and 16's "onboarding".**
+    `profile: [business]` gives agents the company through About you. The onboarding's preferences are setup
+    questions saved as parameters: the usual side, the governing law (typed: more places than eight buttons hold),
+    the standard playbook's four numbers, the negotiation style and a link to the person's own playbook. Scripts read
+    them from `preferences.md`, and a desk from before 1.1.0 still counts: while a preference is unset, its old field
+    in `desk/profile.md` is used. `desk/profile.md` stays for what scripts need and About you doesn't give them (the
+    legal name, who signs, the legal email, the currency), edited on Settings; the Desk says when the name is missing.
+    The role question and the "not legal advice" checkbox are gone; the disclaimer stays on every page and document.
+22. **The playbook comes from the standard one or the person's own.** Writing the standard playbook moved from the
+    dashboard to the `seed-playbook` action, set to the preferences and never changing a position that exists, so the
+    first result and the review and triage workflows can run it when `positions` is empty. The person's own playbook
+    comes in as a file through the app's import (Import on Playbook) or as the link from the setup, and the
+    `import-playbook` workflow turns it into positions; `read-document` makes a Word or PDF file readable for it.
+23. **The first result is "Triage a sample NDA"** (the `try-sample` workflow): it seeds the playbook if needed, files
+    the bundled sample from `samples/` (`add-contract` takes it there and leaves it in place) and triages it. It runs on
+    the person's agent, on made-up data, and sends nothing. The Desk offers it again while there are no contracts.
+24. **Email: Gmail or a mail server, from the catalog.** No feature needs a service except email, which needs either
+    (`needs: [[gmail, smtp]]`, not recommended). Gmail sends through smtp.gmail.com with the address and an app
+    password, the same nodemailer path as a mail server. `send-email` asks for Gmail without waiting and then waits
+    for the mail server, since an action's `needs:` can't name alternatives. Neither has an MCP sign-in in the catalog.
+    The keys take the catalog's names: `SMTP_PASS` → `SMTP_PASSWORD`, `SMTP_FROM` → `EMAIL_FROM` (`SMTP_HOST`,
+    `SMTP_PORT` and `SMTP_USER` were already right). `SMTP_USER` is no longer reserved to `send-email`: the catalog
+    marks it not secret, and a reserved key must be. The passwords stay reserved.
+25. **The connection helper lives in `lib/`** (`lib/services.mjs`, the kit's file, and `lib/mailer.mjs`), not
+    `scripts/lib/`, because the importer lists any code under `scripts/` as a script without an action.

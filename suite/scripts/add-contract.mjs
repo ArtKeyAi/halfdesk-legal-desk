@@ -1,7 +1,8 @@
 // Add contract: `node scripts/add-contract.mjs --file inbox/<name> [--contract <id>]`.
 // Files a DOCX, PDF, Markdown or text file from inbox/ into contracts/<id>/ (the original as source.<ext> and in
 // versions/), writes its text (text.md) and the quick read of its terms (terms.md), and upserts the contract's row.
-// A file the dashboard dropped arrives as inbox/<name>.b64 (base64 text) and is decoded first.
+// A file the dashboard dropped arrives as inbox/<name>.b64 (base64 text) and is decoded first. The bundled sample
+// (samples/sample-nda.docx.b64, for "Try a sample NDA") is filed from samples/ and stays there.
 // With --contract, the file becomes that contract's next version. No network, no agent.
 import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { basename } from 'node:path';
@@ -12,9 +13,10 @@ const MAX_BYTES = 25_000_000;
 const { file, contract, id: wantedId } = args();
 if (!file) fail('Give the file to add, such as --file inbox/acme-nda.docx.');
 
+const sample = /^samples\/[^/]+$/.test(String(file).replace(/\\/g, '/'));
 let source;
 try {
-  source = inside(file, { under: 'inbox' });
+  source = inside(file, { under: sample ? 'samples' : 'inbox' });
 } catch (error) {
   fail(`${error.message} Put the file in the inbox folder first.`);
 }
@@ -133,7 +135,7 @@ if (!existing) fields.status = 'new';
 else if (['reviewed', 'in review', 'signed', 'active'].includes(existing.status)) fields.status = 'negotiating';
 change('contracts', 'upsert', id, fields);
 
-rmSync(source, { force: true });
+if (!sample) rmSync(source, { force: true });
 const what = scanned
   ? `${name} has no text layer (scanned), so only the file was kept`
   : [found.kind, found.counterparty, found.end ? `ends ${found.end}` : null, found.autoRenew ? 'auto-renews' : null].filter(Boolean).join(', ') || 'no terms found without an agent';

@@ -70,6 +70,8 @@ export default function App() {
           'scan-deadlines': 'Checking deadlines',
           'send-email': 'Sending the email',
           'remove-contract': 'Removing the contract',
+          'seed-playbook': 'Writing the standard playbook',
+          'read-document': 'Reading the document',
         }}
         outputs={{ contracts: 'contract' }}
       />

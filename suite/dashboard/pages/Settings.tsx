@@ -1,4 +1,5 @@
-// Settings: the organisation, email, schedules and the review's taste.
+// Settings: the organisation, email, schedules and your preferences. Setup itself is Halfdesk's setup chat: Open setup
+// and the email buttons open it, and keys go in only there.
 import {
   ActionButton,
   Button,
@@ -9,39 +10,40 @@ import {
   Parameters,
   Schedules,
   Section,
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
   Skeleton,
+  useSetup,
 } from '@halfdesk/dashboard';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Disclaimer } from '../components/Marks';
-import { JURISDICTIONS, saveProfile } from '../components/Onboarding';
-import { useProfile, type Profile } from '../lib';
+import { saveProfile, useProfile, type Profile } from '../lib';
 
 export function Settings() {
   const { profile, body } = useProfile();
+  const setup = useSetup();
   const [form, setForm] = useState<Profile>({});
   const [saved, setSaved] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const seeded = useRef(false);
-  // Filled once from the profile: a background run touching it later never wipes what's being typed.
+  // Filled once from the profile (empty on a new desk): a background run touching it later never wipes what's typed.
   useEffect(() => {
-    if (!profile || seeded.current) return;
+    if (profile === undefined || seeded.current) return;
     seeded.current = true;
-    setForm(profile);
+    setForm(profile ?? { currency: 'USD' });
   }, [profile]);
   const set = (patch: Partial<Profile>) => setForm((current) => ({ ...current, ...patch }));
+  const [setupError, setSetupError] = useState<string | null>(null);
+  // The app's setup chat, at one thing (`service:gmail`, `service:smtp`) or where it left off.
+  const openSetup = (item?: string) => {
+    setSetupError(null);
+    void setup.open(item).catch((reason: unknown) => setSetupError(reason instanceof Error ? reason.message : String(reason)));
+  };
 
   async function save(event?: FormEvent) {
     event?.preventDefault();
     setError(null);
     setSaved(null);
     try {
-      const law = JURISDICTIONS.find((item) => item.value === form.jurisdiction)?.law;
-      await saveProfile({ ...form, jurisdictionLabel: law ?? form.jurisdictionLabel, onboarding: form.onboarding ?? 'done' }, body);
+      await saveProfile(form, body);
       setSaved('Saved. Reviews and drafts use it from the next run.');
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : String(reason));
@@ -49,43 +51,16 @@ export function Settings() {
   }
 
   return (
-    <Page title="Settings" description="Your organisation, email and schedules.">
-      <Section title="Your organisation" description="Reviews take your side, and drafts carry your name and law." card>
+    <Page title="Settings" description="Your organisation, email, schedules and preferences.">
+      {setupError && <Notice tone="failed">{setupError}</Notice>}
+      <Section title="Your organisation" description="Drafts and redlines carry your legal name, and drafts your signatory." card>
         {profile === undefined ? (
           <Skeleton className="h-32 w-full" />
-        ) : profile === null ? (
-          <p className="text-body text-fg-secondary">Not set up yet: the Desk walks you through it.</p>
         ) : (
           <form className="flex flex-col gap-4" onSubmit={(event) => void save(event)}>
             <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-              <Field id="s-company" label="Company name">
-                <Input id="s-company" value={String(form.company ?? '')} onChange={(event) => set({ company: event.target.value })} />
-              </Field>
-              <Field id="s-jurisdiction" label="Home jurisdiction">
-                <Select value={String(form.jurisdiction ?? '')} onValueChange={(value) => set({ jurisdiction: value })}>
-                  <SelectTrigger id="s-jurisdiction" className="w-full">
-                    <SelectValue placeholder="Choose" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {JURISDICTIONS.map((item) => (
-                      <SelectItem key={item.value} value={item.value}>
-                        {item.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </Field>
-              <Field id="s-side" label="Usually, you are the">
-                <Select value={String(form.side ?? 'customer')} onValueChange={(value) => set({ side: value })}>
-                  <SelectTrigger id="s-side" className="w-full">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="customer">Customer</SelectItem>
-                    <SelectItem value="vendor">Vendor</SelectItem>
-                    <SelectItem value="both">Both</SelectItem>
-                  </SelectContent>
-                </Select>
+              <Field id="s-company" label="Company's legal name" hint="As it appears in contracts.">
+                <Input id="s-company" value={String(form.company ?? '')} onChange={(event) => set({ company: event.target.value })} placeholder="Harbor & Pine Coffee Co." />
               </Field>
               <Field id="s-currency" label="Currency">
                 <Input id="s-currency" maxLength={3} value={String(form.currency ?? '')} onChange={(event) => set({ currency: event.target.value.toUpperCase() })} />
@@ -106,8 +81,8 @@ export function Settings() {
               <Button type="submit" variant="primary">
                 Save
               </Button>
-              <Button variant="ghost" onClick={() => void saveProfile({ ...form, onboarding: 'welcome' }, body)}>
-                Run the setup again
+              <Button variant="ghost" onClick={() => openSetup()}>
+                Open setup
               </Button>
             </div>
           </form>
@@ -116,8 +91,12 @@ export function Settings() {
 
       <Section title="Email" description="Optional. Lets you email redlines and contracts from the desk; every email waits for your approval." card>
         <div className="flex flex-col gap-3">
-          <p className="text-body text-fg-secondary">Add your mail server, the address to send from, and its user name and password in More → Connect, at the top of this window. Only the send action ever gets the password.</p>
-          <div>
+          <p className="text-body text-fg-secondary">Connect Gmail or your own mail server in Halfdesk's setup. Only the send action ever gets the password.</p>
+          <div className="flex flex-wrap gap-2">
+            <Button onClick={() => openSetup('service:gmail')}>Connect Gmail</Button>
+            <Button variant="ghost" onClick={() => openSetup('service:smtp')}>
+              Use a mail server
+            </Button>
             <ActionButton name="check-email">Check email settings</ActionButton>
           </div>
         </div>
@@ -127,7 +106,7 @@ export function Settings() {
         <Schedules />
       </Section>
 
-      <Section title="How reviews read" description="Negotiation style, comment style and depth. Every review and redline follows them.">
+      <Section title="Your preferences" description="Your usual side, governing law, the standard playbook's numbers, and how reviews read. Every review, redline and draft follows them.">
         <Parameters />
       </Section>
       <Disclaimer />

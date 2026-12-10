@@ -12,7 +12,7 @@ every renewal and deadline on time, runs compliance checklists and tracks what t
 
 | Page | What you do there |
 |---|---|
-| **Desk** | Your day: contracts to review, issues to escalate, what renews in 60 days, deadlines this week, and the main verbs. The first run walks you through setup. |
+| **Desk** | Your day: contracts to review, issues to escalate, what renews in 60 days, deadlines this week, and the main verbs. A checklist at the top shows what's left of the setup. |
 | **Contracts** | The repository. Drop DOCX or PDF files: each is filed with its text, and the parties, dates, value, term, renewal, notice period and governing law are read at once. Search, filter by type, status and risk, tag. A contract opens with its key terms, clauses, issues, documents and versions. |
 | **Review** | Each finding against your playbook: the risk in plain words, their text against ours, the fallback, the comment the other side will see. Choose what goes in the redline, then **Make redline**. |
 | **NDAs** | A fast verdict per NDA, dropped as a file or pasted as text: standard, needs changes, or escalate, with exactly what to change. |
@@ -21,7 +21,7 @@ every renewal and deadline on time, runs compliance checklists and tracks what t
 | **Renewals** | What renews or ends in 30, 60 or 90 days, by the last day to give notice; every dated obligation; a weekday-morning deadline check. |
 | **Compliance** | Checklists labelled by jurisdiction: privacy policy (GDPR), privacy notice (California), DPA (GDPR Article 28), vendor security, website terms. |
 | **Requests** | The team's requests with priority, status and approvals, grouped by matter. Open one to change any of it by hand. |
-| **Playbook** | Your standard position, acceptable range, escalation point, preferred and fallback wording for 15 clause types. |
+| **Playbook** | Your standard position, acceptable range, escalation point, preferred and fallback wording for 15 clause types: the standard playbook set to your answers, or your own, imported from a Word, PDF or text file or from a link. |
 
 ## Your contracts stay here
 
@@ -33,19 +33,23 @@ approval. The scripts that read Word and PDF files, write redlines and compare v
 ## Setup
 
 1. Import the suite in Halfdesk. There are no required keys or tools.
-2. Open it: the Desk's first run asks for your organisation, sets up your playbook with five quick questions, and
-   offers a sample NDA so you see a verdict and a redline in a minute.
-3. Drop your contracts on the Desk or Contracts (or put them in the `inbox/` folder and add them).
+2. Open it: Halfdesk's setup chat reads your website for **About you** (your business, shared with your other suites),
+   then asks a few questions: your usual side, your governing law, the standard playbook's numbers (liability cap,
+   NDA term, payment days, renewal notice), how hard redlines push back, and a link to your own playbook if you have
+   one. Every answer can be skipped and changed later on Settings, under Your preferences.
+3. It ends by triaging a made-up sample NDA, so you see a verdict and a redline in a minute.
+4. On Settings, add your company's legal name and who signs, so redlines and drafts carry them. On Playbook, start
+   from the standard playbook or import your own.
+5. Drop your contracts on the Desk or Contracts (or put them in the `inbox/` folder and add them).
 
-## Keys (all optional)
+## Email (optional)
 
-Only for emailing from the desk. Add them in More → Connect, at the top of the suite's window:
+Only for emailing redlines, contracts and the deadline digest from the desk. Connect **Gmail** (your address and an
+app password) or **your own mail server** from its connect card, in the setup chat or on Settings, under Email. Only
+the `send-email` action ever gets the password, after you approve the email.
 
-| Key | What |
-|---|---|
-| `SMTP_HOST`, `SMTP_PORT` | Your outgoing mail server, such as `smtp.fastmail.com` and `587` (or `465` for TLS). |
-| `SMTP_FROM` | The address emails come from. |
-| `SMTP_USER`, `SMTP_PASS` | The mail login. Only the `send-email` action ever gets them, after you approve the email. |
+Upgrading from 1.0: the mail settings now use Halfdesk's shared names (`SMTP_PASSWORD` and `EMAIL_FROM` instead of
+`SMTP_PASS` and `SMTP_FROM`), so connect your mail server once more.
 
 ## Costs
 

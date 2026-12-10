@@ -12,8 +12,8 @@ import {
   Page,
   plural,
   Section,
+  SetupChecklist,
   Sheet,
-  Skeleton,
   StatusDot,
   Table,
   useApprovals,
@@ -28,7 +28,6 @@ import { useDeskState } from '../components/DeskState';
 import { DropZone } from '../components/DropZone';
 import { clauseLabel } from '../components/IssueCard';
 import { ContractStatus, Disclaimer, Due, Risk } from '../components/Marks';
-import { Onboarding } from '../components/Onboarding';
 import { STOP } from '../components/RowActions';
 import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, text, useProfile } from '../lib';
 
@@ -43,15 +42,21 @@ interface Upcoming {
   status: string;
 }
 
+// Setup happens in Halfdesk's setup chat: the checklist at the top says what's left. The organisation's legal name is
+// asked on Settings (scripts and the dashboard don't see "About you"); until it's there, a note says so.
 export function Desk() {
   const { profile, error } = useProfile();
-  if (profile === undefined) return <Skeleton className="h-64 w-full" />;
-  if (error) return <Notice tone="failed">{error}</Notice>;
-  if (profile === null || profile.onboarding !== 'done') return <Onboarding profile={profile} />;
-  return <Home company={String(profile.company ?? '')} currency={String(profile.currency ?? 'USD')} />;
+  return (
+    <Home
+      company={String(profile?.company ?? '')}
+      currency={String(profile?.currency ?? 'USD')}
+      unnamed={profile === null || (profile !== undefined && !String(profile.company ?? '').trim())}
+      error={error}
+    />
+  );
 }
 
-function Home({ company, currency }: { company: string; currency: string }) {
+function Home({ company, currency, unnamed, error }: { company: string; currency: string; unnamed: boolean; error: string | null }) {
   const contracts = useCollection('contracts', { limit: 1000 });
   const issues = useCollection('issues', { limit: 1000 }).data ?? [];
   const obligations = useCollection('obligations', { limit: 1000 }).data ?? [];
@@ -110,6 +115,19 @@ function Home({ company, currency }: { company: string; currency: string }) {
         </Button>
       }
     >
+      <SetupChecklist />
+      {error && <Notice tone="failed">{error}</Notice>}
+      {unnamed && (
+        <Notice
+          action={
+            <Button size="sm" onClick={() => go('settings')}>
+              Add your organisation
+            </Button>
+          }
+        >
+          Add your company's legal name and who signs, so redlines and drafts carry them.
+        </Notice>
+      )}
       <Metrics>
         <Metric label="To review" value={count(contracts.loading ? undefined : toReview.length)} hint={toReview.length ? 'Added, not reviewed yet' : 'Nothing waiting'} />
         <Metric
@@ -174,7 +192,18 @@ function Home({ company, currency }: { company: string; currency: string }) {
               { key: 'status', title: 'Status', width: '120px', render: (row) => <ContractStatus row={row} /> },
               { key: 'next', title: '', sortable: false, width: '180px', render: (row) => <span {...STOP}><NextStep row={row} size="sm" /></span> },
             ]}
-            empty={<span>Nothing to review. Add contracts and they show here with the next step.</span>}
+            empty={
+              rows.length === 0 && !contracts.loading ? (
+                <span className="flex flex-col items-start gap-2">
+                  <span>No contracts yet. Add yours, or try a made-up NDA to see a verdict and a redline.</span>
+                  <WorkflowButton workflow="try-sample" size="sm">
+                    Try a sample NDA
+                  </WorkflowButton>
+                </span>
+              ) : (
+                <span>Nothing to review. Add contracts and they show here with the next step.</span>
+              )
+            }
           />
         </Section>
         <Section title="Coming up" count={upcoming.length} description="Notice dates and obligations in the next 30 days.">

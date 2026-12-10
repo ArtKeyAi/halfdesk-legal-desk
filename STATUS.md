@@ -1,5 +1,14 @@
 # Status
 
+**1.1.0, the new setup format (M11), 2026-12-10.** Setup happens in Halfdesk's setup chat: `suite.yaml` declares the
+profile (business), five features (review, NDAs, renewals, drafting, and optional email → Gmail or a mail server, by
+key), eight questions (side, governing law, the playbook's four numbers, negotiation, a playbook link) and a first
+result, Triage a sample NDA. The Desk's onboarding is gone: the Desk has `<SetupChecklist/>`, Settings opens the setup
+for email and keeps the organisation's legal name and signatory, and Playbook starts from the standard playbook (the new
+`seed-playbook` action) or imports your own (a file through the app's import, or the link, via `import-playbook`).
+Scripts reach Gmail or the mail server through `lib/services.mjs`; the keys use the catalog's names. `validate` clean,
+typecheck clean, 12 tests pass, Desk and Playbook screenshots in `screenshots/m11/`. Not yet checked in the app.
+
 **Done, 2026-12-02 ~02:10 UTC.** Phases 1 to 3 are complete:
 - **Checks:** `validate` is green (types, build, styles) on the latest CLI (`31d2…`).
 - **Package:** `legal-desk-1.0.0.dsuite` is packed (74 files, 1.2 MB, no demo data).

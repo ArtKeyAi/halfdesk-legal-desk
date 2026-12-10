@@ -33,7 +33,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { ContractSheet } from '../components/ContractSheet';
 import { Disclaimer } from '../components/Marks';
 import { STOP } from '../components/RowActions';
-import { formatDate, kindLabel, money, text, todayIso, useProfile, type Profile } from '../lib';
+import { formatDate, kindLabel, money, text, todayIso, usePreferences, useProfile, type Profile } from '../lib';
 
 interface IntakeField {
   id: string;
@@ -52,6 +52,7 @@ interface Intake {
 const idOf = (file: DashboardFile) => file.path.replace(/^templates\//, '').replace(/\.md$/, '');
 const meta = (file: DashboardFile, name: string) => (file.fields?.[name] === undefined ? '' : String(file.fields[name]));
 
+/** An intake default: `today`, `profile:<field>` (desk/profile.md, with the governing law from the preferences) or `playbook:<number>` (the preferences). */
 function resolve(value: IntakeField['default'], profile: Profile | null | undefined): string | number | boolean | undefined {
   if (typeof value !== 'string') return value;
   if (value === 'today') return todayIso();
@@ -63,7 +64,11 @@ function resolve(value: IntakeField['default'], profile: Profile | null | undefi
 
 function IntakeForm({ template, title, onDone }: { template: string; title: string; onDone: (note: string) => void }) {
   const intake = useJsonFile<Intake>(`templates/${template}.intake.json`);
-  const { profile } = useProfile();
+  const { profile: saved } = useProfile();
+  const prefs = usePreferences();
+  // The playbook's numbers and the governing law are preferences now; the intake's names for them stay.
+  const profile: Profile | null | undefined =
+    saved === undefined || !prefs.ready ? undefined : { ...(saved ?? {}), jurisdictionLabel: prefs.governingLaw || undefined, cap_months: prefs.capMonths, nda_years: prefs.ndaYears, net_days: prefs.netDays, notice_days: prefs.noticeDays };
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, string | number | boolean>>({});
   const [busy, setBusy] = useState(false);
