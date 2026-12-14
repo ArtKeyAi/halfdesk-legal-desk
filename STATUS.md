@@ -1,5 +1,15 @@
 # Status
 
+**1.1.1, fixes before app 0.1.4, 2026-12-14.** The quick read's governing law stops at the place: the pattern let
+a full stop into the name and ran over the paragraph's end, giving "Delaware. Acme Robotics" on the sample NDA. It now
+reads one paragraph at a time, a full stop ends the name, and joined names stay whole ("England and Wales", "District
+of Columbia"). And `text.md` writes a typed clause number once: docx-core 0.26 turns a paragraph that starts with a
+typed number ("7. Governing Law. …") into a list item and writes the number twice ("- 7. 7."), so `readDocument`
+turns those back into paragraphs. New `test/read.test.mjs`: the sample NDA, a synthetic supply agreement (Section
+2.1, (a), 3), 12.4, a law clause with no full stop before a capitals line) and five law phrasings. The demo
+contracts' `text.md` (data, not packed) still has the old doubled numbers until `node vendor/demo.mjs` runs again.
+`validate` (app kit) clean, typecheck clean, 15 tests pass.
+
 **1.1.0, the new setup format (M11), 2026-12-10.** Setup happens in Halfdesk's setup chat: `suite.yaml` declares the
 profile (business), five features (review, NDAs, renewals, drafting, and optional email → Gmail or a mail server, by
 key), eight questions (side, governing law, the playbook's four numbers, negotiation, a playbook link) and a first

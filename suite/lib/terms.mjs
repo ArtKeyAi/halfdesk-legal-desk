@@ -124,6 +124,16 @@ export function termOf(text) {
   return null;
 }
 
+// The place's name: capitalised words, joined by "and", "of" or "the" ("England and Wales", "District of Columbia"). A
+// full stop ends it, so the next sentence or the signature block ("Delaware. Acme Robotics") stays out.
+const LAW = /governed by(?:,? and (?:shall be )?construed (?:in accordance with|under),?)?\s+the (?:internal )?laws? of\s+(?:the\s+)?(?:(?:State|Commonwealth|Province) of\s+)?([A-Z][\w'-]*(?:(?:\s+(?:and|of|the))*\s+[A-Z][\w'-]*){0,4})/;
+
+/** The governing law, read inside one paragraph first so it can't run into the next one. */
+export function governingLaw(paragraphs, text = plain(paragraphs.join('\n'))) {
+  const match = paragraphs.map((paragraph) => plain(paragraph).match(LAW)).find(Boolean) ?? text.match(LAW);
+  return match ? match[1].replace(/\s+(Without|And|Excluding|Except)\b.*$/, '').trim() : undefined;
+}
+
 /** The largest amount the contract names, with its currency. */
 function money(text) {
   let best = null;
@@ -200,8 +210,8 @@ export function quickTerms(paragraphs, { ours = '', fileName = '' } = {}) {
   // An NDA whose confidentiality never ends, and no other term: say so rather than leave it empty.
   if (out.kind === 'nda' && !out.term && /\bin perpetuity\b|\bperpetual(?:ly)?\b|without expiration|\bindefinitely\b/i.test(text)) out.term = 'Perpetual';
 
-  const law = text.match(/governed by(?:,? and (?:shall be )?construed (?:in accordance with|under),?)?\s+the (?:internal )?laws? of\s+(?:the\s+)?((?:State|Commonwealth|Province) of\s+)?([A-Z][A-Za-z.]*(?:\s+[A-Z][A-Za-z.]*){0,3})/);
-  if (law) out.governingLaw = law[2].replace(/\s+(Without|And|Excluding|Except)\b.*$/, '').replace(/[.,;]+$/, '').trim();
+  const law = governingLaw(paragraphs, text);
+  if (law) out.governingLaw = law;
 
   const amount = out.kind === 'nda' ? null : money(text);
   if (amount && amount.value >= 100) {

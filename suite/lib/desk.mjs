@@ -248,6 +248,24 @@ function pdfParagraphs(pageText) {
 }
 
 /**
+ * A clause whose number is typed ("7. Governing Law. …", not Word's numbering) is a paragraph that starts with its
+ * number. docx-core 0.26 makes it a list item and writes the number twice ("- 7. 7. Governing Law"), so it's turned
+ * back into a paragraph.
+ */
+function typedClauses(nodes) {
+  for (const node of nodes) {
+    const list = node.list_metadata;
+    const label = list?.label_string?.trim();
+    if (!label || list.is_auto_numbered) continue;
+    if (String(node.tagged_text ?? '').replace(/<[^>]+>/g, '').trimStart().startsWith(label)) list.list_level = -1;
+  }
+  return nodes;
+}
+
+/** A paragraph keeps its typed number as typed ("7. Governing Law", not "7\. Governing Law"), so quotes from it match. */
+const typedNumbers = (markdown) => markdown.replace(/^(\d+)\\([.)] )/gm, '$1$2');
+
+/**
  * A document's text: `paragraphs` (plain text, in order) and `markdown` for reading. DOCX keeps tables as Markdown
  * tables; a PDF reports its pages and whether it had any text at all (a scan has none).
  */
@@ -261,7 +279,7 @@ export async function readDocument(path) {
     const paragraphs = doc.readParagraphs().paragraphs.map((p) => p.text).filter((text) => text.trim());
     let markdown = '';
     try {
-      markdown = core.serializeToMarkdown(doc.buildDocumentView({}).nodes);
+      markdown = typedNumbers(core.serializeToMarkdown(typedClauses(doc.buildDocumentView({}).nodes)));
     } catch {
       markdown = '';
     }
