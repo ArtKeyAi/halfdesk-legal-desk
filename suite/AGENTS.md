@@ -20,7 +20,10 @@ you rely on.`
   files under `data/`.
   - `contracts`: one row per contract (dates as `YYYY-MM-DD`);
   - `issues`: one row per review finding, with their exact text and ours (the redline is built from them);
-  - `obligations`: dated duties;
+  - `obligations`: dated duties. A row's stored `status` can be days old, so never repeat "upcoming", "due soon" or
+    "overdue" from it: work it out from `due` and today's date. Before today is overdue, today to 14 days away is due
+    soon, later is upcoming; without a real date, say the date needs checking. Only `done` and `waived` stand as stored.
+    A digest in `reminders/` is only right for its own date;
   - `positions`: the playbook, one row per clause type (when it's empty, run the `seed-playbook` action first);
   - `requests` and `matters`: the team's asks.
 - **Redlines come from the `make-redline` action**, never from editing Word files yourself. Follow the redline-plan

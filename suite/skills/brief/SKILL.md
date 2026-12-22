@@ -15,7 +15,7 @@ Adapted for Legal Desk from Anthropic's `knowledge-work-plugins` legal plugin (A
 - **Information, not legal advice.** Start every document you write with the line `> Information, not legal advice. Have a qualified lawyer check anything you rely on.`
 - **Plain words.** Write for a busy business owner: short sentences, no Latin, the risk in one or two lines.
 - In Legal Desk this is the **weekly brief**, from the collections only: `contracts`, `issues`, `obligations`, `requests`.
-- **Write `briefs/<date>.md`** with frontmatter `title`, `date`, `deadlines`, `renewals`, `risky`, `requests` (counts): what's due in 14 days, renewals whose notice-by date is within 60 days, high and critical contracts with open issues, and requests waiting on legal, each with one next step.
+- **Write `briefs/<date>.md`** with frontmatter `title`, `date`, `deadlines`, `renewals`, `risky`, `requests` (counts): what's overdue, what's due in 14 days (work both out from each `due` and today's date, never from the stored `status`; skip done and waived), renewals whose notice-by date is within 60 days, high and critical contracts with open issues, and requests waiting on legal, each with one next step.
 
 ---
 

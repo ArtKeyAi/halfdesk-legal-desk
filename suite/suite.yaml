@@ -165,7 +165,7 @@ collections:
       due: { type: text, title: Due, description: 'As YYYY-MM-DD.' }
       recurs: { type: choice, title: Repeats, options: [none, monthly, quarterly, yearly], default: none }
       owner: { type: text, title: Owner }
-      status: { type: choice, title: Status, options: [upcoming, due soon, overdue, done, waived], default: upcoming }
+      status: { type: choice, title: Status, description: 'Only done and waived stand as stored. For the rest go by the due date: before today is overdue, today to 14 days away is due soon, later is upcoming.', options: [upcoming, due soon, overdue, done, waived], default: upcoming }
       source: { type: longText, title: From the contract }
   positions:
     title: Playbook
@@ -487,8 +487,9 @@ workflows:
     description: "The week ahead for legal: deadlines, renewals, risky contracts and open requests."
     instructions: >-
       Use the brief skill with the collections only (contracts, issues, obligations, requests): write
-      briefs/<date>.md with what is due in the next 14 days, renewals whose notice date is within 60 days, high-risk
-      contracts with open issues, and requests waiting on legal, each with one suggested next step.
+      briefs/<date>.md with what is overdue and what is due in the next 14 days (from each due date and today, not the
+      stored status), renewals whose notice date is within 60 days, high-risk contracts with open issues, and requests
+      waiting on legal, each with one suggested next step.
     tier: standard
     maxTurns: 15
   send-for-signature:
@@ -511,6 +512,7 @@ workflows:
       counterparty: { type: text, title: Counterparty, required: true }
     instructions: >-
       Use the vendor-check skill for the counterparty in the inputs, with the contracts, issues, obligations and
-      requests collections, and write briefs/vendor-<counterparty>.md.
+      requests collections, and write briefs/vendor-<counterparty>.md. Say what is overdue or due soon from each due
+      date and today, not the stored status.
     tier: fast
     maxTurns: 15

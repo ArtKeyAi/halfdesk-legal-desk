@@ -25,7 +25,7 @@ import {
   type RecordRow,
 } from '@halfdesk/dashboard';
 import { useMemo, useState, type ReactNode } from 'react';
-import { daysUntil, formatDate, isIso, kindLabel, money, num, relativeDays, sentence, text } from '../lib';
+import { daysUntil, formatDate, isIso, kindLabel, money, num, relativeDays, sentence, text, useToday } from '../lib';
 import { useDeskState } from './DeskState';
 import { DropZone } from './DropZone';
 import { IssueCard } from './IssueCard';
@@ -144,7 +144,8 @@ function Files({ files }: { files: DashboardFile[] }) {
 
 function Overview({ row, terms }: { row: RecordRow; terms: string | null }) {
   const noticeBy = text(row, 'noticeBy');
-  const left = isIso(noticeBy) ? daysUntil(noticeBy) : null;
+  const today = useToday();
+  const left = isIso(noticeBy) ? daysUntil(noticeBy, today) : null;
   const end = text(row, 'end');
   return (
     <div className="flex flex-col gap-6">

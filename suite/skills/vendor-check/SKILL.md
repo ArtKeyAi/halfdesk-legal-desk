@@ -15,7 +15,7 @@ Adapted for Legal Desk from Anthropic's `knowledge-work-plugins` legal plugin (A
 - **Information, not legal advice.** Start every document you write with the line `> Information, not legal advice. Have a qualified lawyer check anything you rely on.`
 - **Plain words.** Write for a busy business owner: short sentences, no Latin, the risk in one or two lines.
 - **Input:** `counterparty` (a name). Look only in the `contracts` collection (and each contract's `terms.md` and `review.md`), the `obligations` and the `requests`.
-- **Write `briefs/vendor-<counterparty>.md`** (the counterparty as a short slug) with frontmatter `title`, `counterparty`, `agreements`, `date`: the agreements we have (type, status, dates, renewal), the gaps (for example no DPA while a SaaS contract processes personal data), open issues, and the next deadlines.
+- **Write `briefs/vendor-<counterparty>.md`** (the counterparty as a short slug) with frontmatter `title`, `counterparty`, `agreements`, `date`: the agreements we have (type, status, dates, renewal), the gaps (for example no DPA while a SaaS contract processes personal data), open issues, and the overdue and next deadlines (work these out from each `due` and today's date, never from the stored `status`; skip done and waived).
 
 ---
 

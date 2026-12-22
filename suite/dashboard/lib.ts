@@ -1,5 +1,9 @@
 // Shared helpers for Legal Desk's pages: row fields, dates, money and the organisation's profile.
 import { formatMoney, useDocument, useFiles, useParameters, writeFile, type InputValue, type RecordRow } from '@halfdesk/dashboard';
+import { useEffect, useState } from 'react';
+import { isIso, todayIso } from './deadlines';
+
+export * from './deadlines';
 
 export const text = (row: RecordRow | undefined, key: string): string => {
   const value = row?.fields[key];
@@ -11,15 +15,15 @@ export const num = (row: RecordRow | undefined, key: string): number | null => {
 };
 export const flag = (row: RecordRow | undefined, key: string): boolean => row?.fields[key] === true;
 
-// ---- Dates: ISO text, compared in UTC so a day never shifts ---------------------------------------------------
-const DAY = 86_400_000;
-export const isIso = (value: unknown): value is string => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
-export function todayIso(): string {
-  const now = new Date();
-  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-}
-export function daysUntil(iso: string, from = todayIso()): number {
-  return Math.round((Date.parse(`${iso}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / DAY);
+// ---- Dates (the rest are in deadlines.ts) ---------------------------------------------------------------------
+/** Today's date, which moves on by itself when a page stays open past midnight. */
+export function useToday(): string {
+  const [today, setToday] = useState(() => todayIso());
+  useEffect(() => {
+    const timer = setInterval(() => setToday(todayIso()), 60_000);
+    return () => clearInterval(timer);
+  }, []);
+  return today;
 }
 export function addDaysIso(iso: string, days: number): string {
   const date = new Date(`${iso}T00:00:00Z`);

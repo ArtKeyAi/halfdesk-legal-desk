@@ -26,7 +26,7 @@ import { ContractSheet } from '../components/ContractSheet';
 import { useDeskState } from '../components/DeskState';
 import { Disclaimer, Due } from '../components/Marks';
 import { STOP } from '../components/RowActions';
-import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, sentence, text, useProfile } from '../lib';
+import { contractLabel, DEADLINE_STATUSES, daysUntil, deadlineStatus, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, sentence, text, useProfile, useToday } from '../lib';
 
 interface Renewal {
   row: RecordRow;
@@ -35,8 +35,9 @@ interface Renewal {
   kind: 'renews' | 'ends';
 }
 
-function When({ days }: { days: number }) {
-  const tone = days < 0 ? 'failed' : days <= 14 ? 'waiting' : null;
+function When({ date, days, today }: { date: string; days: number; today: string }) {
+  const status = deadlineStatus(date, today);
+  const tone = status === 'overdue' ? 'failed' : status === 'due soon' ? 'waiting' : null;
   return (
     <span className="inline-flex items-center gap-2">
       {tone && <StatusDot tone={tone} />}
@@ -51,6 +52,7 @@ export function Renewals() {
   const schedules = useSchedules().data ?? [];
   const digests = useFiles('reminders/*.md', { fields: true }).data ?? [];
   const { window, setWindow } = useDeskState();
+  const today = useToday();
   const currency = /^[A-Z]{3}$/.test(String(useProfile().profile?.currency ?? '')) ? String(useProfile().profile?.currency) : 'USD';
   const [shown, setShown] = useState<string | null>(null);
   const [digest, setDigest] = useState(false);
@@ -65,18 +67,19 @@ export function Renewals() {
       if (!LIVE.has(text(row, 'status'))) continue;
       const noticeBy = text(row, 'noticeBy');
       const end = text(row, 'end');
-      if (row.fields.autoRenew === true && isIso(noticeBy)) out.push({ row, date: noticeBy, days: daysUntil(noticeBy), kind: 'renews' });
-      else if (isIso(end)) out.push({ row, date: end, days: daysUntil(end), kind: 'ends' });
+      if (row.fields.autoRenew === true && isIso(noticeBy)) out.push({ row, date: noticeBy, days: daysUntil(noticeBy, today), kind: 'renews' });
+      else if (isIso(end)) out.push({ row, date: end, days: daysUntil(end, today), kind: 'ends' });
     }
     return out.filter((item) => item.days >= -30 && item.days <= limit).sort((a, b) => a.days - b.days);
-  }, [contracts.data, limit]);
+  }, [contracts.data, limit, today]);
   const atStake = renewals.reduce((sum, item) => sum + (num(item.row, 'value') ?? 0), 0);
   const titleOf = (id: string) => contractLabel((contracts.data ?? []).find((row) => row.id === id)) || id;
   const duties = (obligations.data ?? []).filter((row) => {
     if (window === 'all') return true;
     const due = text(row, 'due');
-    return !isIso(due) || daysUntil(due) <= limit;
+    return !isIso(due) || daysUntil(due, today) <= limit;
   });
+  const statusOf = (row: RecordRow) => deadlineStatus(row.fields.due, today, row.fields.status);
 
   async function proposeDaily() {
     setScheduleNote(null);
@@ -131,7 +134,7 @@ export function Renewals() {
             { key: 'contract', title: 'Contract', value: (item) => contractLabel(item.row), render: (item) => <span className="flex min-w-0 max-w-xs flex-col"><span className="truncate text-fg" title={contractLabel(item.row)}>{contractLabel(item.row)}</span><span className="truncate text-caption text-fg-tertiary">{kindLabel(text(item.row, 'kind'))} · {text(item.row, 'title')}</span></span> },
             { key: 'kind', title: 'What happens', width: '170px', value: (item) => item.kind, render: (item) => (item.kind === 'renews' ? `Renews ${formatDate(text(item.row, 'end')) === '–' ? '' : `after ${formatDate(text(item.row, 'end'))}`}` : `Ends ${formatDate(item.date)}`) },
             { key: 'date', title: 'Act by', width: '130px', value: (item) => item.date, render: (item) => formatDate(item.date) },
-            { key: 'days', title: 'Time left', width: '130px', value: (item) => item.days, render: (item) => <When days={item.days} /> },
+            { key: 'days', title: 'Time left', width: '130px', value: (item) => item.days, render: (item) => <When date={item.date} days={item.days} today={today} /> },
             { key: 'value', title: 'Value', numeric: true, width: '110px', value: (item) => num(item.row, 'value') ?? -1, render: (item) => money(item.row) },
             {
               key: 'act',
@@ -169,7 +172,7 @@ export function Renewals() {
             { key: 'title', title: 'Obligation', render: (row) => <span className="flex min-w-0 max-w-xs flex-col"><span className="truncate text-fg" title={text(row, 'title')}>{text(row, 'title')}</span><span className="truncate text-caption text-fg-tertiary">{titleOf(text(row, 'contract'))}</span></span> },
             { key: 'kind', title: 'Kind', width: '110px', render: (row) => sentence(text(row, 'kind')) },
             { key: 'due', title: 'Due', width: '160px', value: (row) => text(row, 'due') || '9999', render: (row) => <span className="tabular-nums">{formatDate(text(row, 'due'))}{text(row, 'recurs') && text(row, 'recurs') !== 'none' ? `, ${text(row, 'recurs')}` : ''}</span> },
-            { key: 'status', title: 'Status', width: '120px', render: (row) => <Due status={text(row, 'status') || 'upcoming'} /> },
+            { key: 'status', title: 'Status', width: '120px', value: (row) => DEADLINE_STATUSES.indexOf(statusOf(row)), render: (row) => <Due status={statusOf(row)} /> },
             {
               key: 'done',
               title: '',
@@ -187,7 +190,7 @@ export function Renewals() {
         />
       </Section>
 
-      <Section title="Reminders" description="A deadline check every weekday morning keeps the statuses current and writes the day's digest.">
+      <Section title="Reminders" description="A deadline check every weekday morning writes the day's digest and moves renewed contracts and repeating duties to their next date.">
         <div className="flex flex-col gap-3 rounded-md border border-border p-4">
           <p className="text-body text-fg">
             {daily ? `Daily check: ${daily.on ? 'on' : 'proposed, waiting for you to switch it on in the app'}.` : 'No daily check yet.'} {latest ? `Last digest: ${formatDate(String(latest.fields?.date ?? ''))}.` : ''}

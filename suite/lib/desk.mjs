@@ -102,8 +102,12 @@ export function unique(base, taken) {
   for (let n = 2; ; n += 1) if (!taken.has(`${base}-${n}`)) return `${base}-${n}`;
 }
 
-// Dates are ISO text (YYYY-MM-DD), in UTC so a day never shifts.
-export const today = () => (process.env.LEGAL_DESK_TODAY || new Date().toISOString()).slice(0, 10);
+// Dates are ISO text (YYYY-MM-DD), compared in UTC so a day never shifts. Today is the person's own date.
+export function today() {
+  if (process.env.LEGAL_DESK_TODAY) return process.env.LEGAL_DESK_TODAY.slice(0, 10);
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+}
 const toDate = (iso) => new Date(`${iso}T00:00:00Z`);
 export const isIso = (text) => typeof text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(text) && !Number.isNaN(toDate(text).getTime());
 export function addDays(iso, days) {
@@ -121,6 +125,17 @@ export function addMonths(iso, months) {
   return date.toISOString().slice(0, 10);
 }
 export const daysBetween = (from, to) => Math.round((toDate(to) - toDate(from)) / 86_400_000);
+
+/**
+ * A deadline's state from its date and today: overdue, due soon (today to 14 days away) or upcoming. A stored done or
+ * waived stays; "check date" means the date is missing or isn't one. The same rule as dashboard/deadlines.ts.
+ */
+export function deadlineStatus(due, now, stored) {
+  if (stored === 'done' || stored === 'waived') return stored;
+  if (!isIso(due)) return 'check date';
+  const left = daysBetween(now, due);
+  return left < 0 ? 'overdue' : left <= 14 ? 'due soon' : 'upcoming';
+}
 
 /** "12 months", "two (2) years", "1 year" → months; null when it can't tell. */
 export function termMonths(text) {

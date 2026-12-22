@@ -4,7 +4,7 @@
 // - Obligations: due within 14 days become "due soon", past due "overdue"; a repeating one that's done moves to its
 //   next date.
 // - Writes reminders/<today>.md, the digest of what needs attention in the look-ahead window.
-import { addDays, addMonths, args, change, daysBetween, done, frontmatter, isIso, records, termMonths, today, writeText } from '../lib/desk.mjs';
+import { addDays, addMonths, args, change, daysBetween, deadlineStatus, done, frontmatter, isIso, records, termMonths, today, writeText } from '../lib/desk.mjs';
 
 const lookAhead = Math.max(1, Math.min(365, Number(args().days) || 60));
 const now = today();
@@ -59,7 +59,7 @@ for (const row of obligations) {
     status = 'upcoming';
   }
   const left = daysBetween(now, due);
-  const next = left < 0 ? 'overdue' : left <= 14 ? 'due soon' : 'upcoming';
+  const next = deadlineStatus(due, now);
   if (next !== row.status || due !== row.due) change('obligations', 'upsert', row.id, { due, status: next });
   const title = contracts.find((c) => c.id === row.contract)?.title;
   const line = `**${row.title}**${title ? ` (${title})` : ''}: due ${due}${left < 0 ? `, ${-left} days ago` : left === 0 ? ', today' : `, in ${left} days`}.`;

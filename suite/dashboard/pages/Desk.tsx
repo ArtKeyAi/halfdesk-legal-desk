@@ -29,7 +29,7 @@ import { DropZone } from '../components/DropZone';
 import { clauseLabel } from '../components/IssueCard';
 import { ContractStatus, Disclaimer, Due, Risk } from '../components/Marks';
 import { STOP } from '../components/RowActions';
-import { contractLabel, daysUntil, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, text, useProfile } from '../lib';
+import { contractLabel, daysUntil, deadlineStatus, formatDate, isIso, kindLabel, LIVE, money, num, relativeDays, text, useProfile, useToday, type DeadlineStatus } from '../lib';
 
 const count = (value: number | undefined) => (value === undefined ? '–' : formatCount(value));
 
@@ -39,7 +39,7 @@ interface Upcoming {
   days: number;
   what: string;
   contract: string;
-  status: string;
+  status: DeadlineStatus;
 }
 
 // Setup happens in Halfdesk's setup chat: the checklist at the top says what's left. The organisation's legal name is
@@ -63,6 +63,7 @@ function Home({ company, currency, unnamed, error }: { company: string; currency
   const waiting = useApprovals().data?.length ?? 0;
   const { go } = usePages();
   const { setWindow } = useDeskState();
+  const today = useToday();
   const [shown, setShown] = useState<string | null>(null);
   const [adding, setAdding] = useState<'add' | 'nda' | null>(null);
 
@@ -70,27 +71,28 @@ function Home({ company, currency, unnamed, error }: { company: string; currency
   const toReview = rows.filter((row) => ['new', 'extracted', 'in review'].includes(text(row, 'status')));
   const openIssues = issues.filter((issue) => !['accepted', 'resolved', 'rejected'].includes(String(issue.fields.status ?? 'open')) && issue.fields.severity !== 'acceptable');
   const escalations = openIssues.filter((issue) => issue.fields.severity === 'escalate');
-  const renewing = rows.filter((row) => row.fields.autoRenew === true && LIVE.has(text(row, 'status')) && isIso(row.fields.noticeBy) && daysUntil(String(row.fields.noticeBy)) >= 0 && daysUntil(String(row.fields.noticeBy)) <= 60);
+  const renewing = rows.filter((row) => row.fields.autoRenew === true && LIVE.has(text(row, 'status')) && isIso(row.fields.noticeBy) && daysUntil(row.fields.noticeBy, today) >= 0 && daysUntil(row.fields.noticeBy, today) <= 60);
   const renewingValue = renewing.reduce((sum, row) => sum + (num(row, 'value') ?? 0), 0);
 
-  const upcoming = useMemo<Upcoming[]>(() => {
+  const deadlines = useMemo<Upcoming[]>(() => {
     const items: Upcoming[] = [];
     for (const row of rows) {
       const noticeBy = text(row, 'noticeBy');
       if (row.fields.autoRenew === true && LIVE.has(text(row, 'status')) && isIso(noticeBy)) {
-        const days = daysUntil(noticeBy);
-        if (days >= -7 && days <= 45) items.push({ key: `n-${row.id}`, when: noticeBy, days, what: `Notice to stop renewal: ${text(row, 'title')}`, contract: row.id, status: days < 0 ? 'overdue' : days <= 14 ? 'due soon' : 'upcoming' });
+        const days = daysUntil(noticeBy, today);
+        if (days >= -7 && days <= 45) items.push({ key: `n-${row.id}`, when: noticeBy, days, what: `Notice to stop renewal: ${text(row, 'title')}`, contract: row.id, status: deadlineStatus(noticeBy, today) });
       }
     }
     for (const row of obligations) {
       const due = text(row, 'due');
-      const status = text(row, 'status');
+      const status = deadlineStatus(due, today, row.fields.status);
       if (!isIso(due) || status === 'done' || status === 'waived' || text(row, 'kind') === 'notice') continue;
-      const days = daysUntil(due);
-      if (days <= 30) items.push({ key: `o-${row.id}`, when: due, days, what: text(row, 'title'), contract: text(row, 'contract'), status: days < 0 ? 'overdue' : days <= 14 ? 'due soon' : 'upcoming' });
+      const days = daysUntil(due, today);
+      if (days <= 30) items.push({ key: `o-${row.id}`, when: due, days, what: text(row, 'title'), contract: text(row, 'contract'), status });
     }
-    return items.sort((a, b) => a.days - b.days).slice(0, 8);
-  }, [rows, obligations]);
+    return items.sort((a, b) => a.days - b.days);
+  }, [rows, obligations, today]);
+  const upcoming = deadlines.slice(0, 8);
 
   const byClause = useMemo(() => {
     const map = new Map<string, { clause: string; escalate: number; negotiate: number }>();
@@ -136,7 +138,7 @@ function Home({ company, currency, unnamed, error }: { company: string; currency
           hint={`Of ${plural(openIssues.length, 'open issue', 'open issues')}`}
         />
         <Metric label="Renewing in 60 days" value={count(renewing.length)} hint={renewing.length ? `${formatMoney(renewingValue, currency || 'USD')} a year at stake` : 'No notice dates soon'} />
-        <Metric label="Due in 14 days" value={count(upcoming.filter((item) => item.days >= 0 && item.days <= 14).length)} hint={upcoming.some((item) => item.days < 0) ? 'Some are overdue' : 'Notices, payments, deliveries'} />
+        <Metric label="Due in 14 days" value={count(deadlines.filter((item) => item.status === 'due soon').length)} hint={deadlines.some((item) => item.status === 'overdue') ? 'Some are overdue' : 'Notices, payments, deliveries'} />
         <Metric
           label="Waiting for you"
           value={<span className="inline-flex items-center gap-2">{formatCount(waiting)}{waiting > 0 && <StatusDot tone="waiting" />}</span>}
@@ -206,7 +208,7 @@ function Home({ company, currency, unnamed, error }: { company: string; currency
             }
           />
         </Section>
-        <Section title="Coming up" count={upcoming.length} description="Notice dates and obligations in the next 30 days.">
+        <Section title="Coming up" count={deadlines.length} description="Notice dates and obligations in the next 30 days.">
           {upcoming.length === 0 ? (
             <p className="text-body text-fg-secondary">Nothing due in the next 30 days.</p>
           ) : (

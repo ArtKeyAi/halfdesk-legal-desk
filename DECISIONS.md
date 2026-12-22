@@ -43,7 +43,9 @@
     added it to SUITE-RULES' "Later answers" for every suite. Its licence text goes in `third_party/pako/LICENSE` and
     it gets a `THIRD_PARTY.md` entry; nothing in it is changed (it's bundled as is).
 14. **Dates are ISO text** (`YYYY-MM-DD`), since collections have no date type; the dashboard computes "days left"
-    from them, and `scan-deadlines` keeps the stored statuses current for agents and schedules.
+    from them. A deadline's state is worked out from its date and today too (`dashboard/deadlines.ts`, with the same rule
+    in `lib/desk.mjs` for scripts, since a dashboard can't import from `lib/`; a test keeps them alike). The stored
+    status counts only for done and waived: `scan-deadlines` updates the others, but only when it runs.
 15. **The drop zone names the contract when it must chain.** "Review this NDA" and the onboarding's sample add the file
     with an `id` input (new on `add-contract`), then start Triage NDA once the filing run completes. Other drops let
     the script name the contract from its counterparty.

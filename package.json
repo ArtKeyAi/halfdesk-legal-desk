@@ -6,7 +6,7 @@
     "validate": "halfdesk validate",
     "dev": "halfdesk dev",
     "pack": "halfdesk pack",
-    "test": "node --test \"test/*.test.mjs\""
+    "test": "node --experimental-strip-types --test \"test/*.test.mjs\""
   },
   "devDependencies": {
     "halfdesk": "file:../../app/packages/cli/out/halfdesk-0.1.1.tgz"
