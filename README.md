@@ -1,5 +1,9 @@
 # Legal Desk (project)
 
+> An AI Suite for [Halfdesk](https://halfdesk.io), the free, open-source desktop app that turns your AI workflows into real
+> apps for your business. [Suite page](https://halfdesk.io/suites/legal-desk) · [Download Halfdesk](https://halfdesk.io/download) ·
+> [Halfdesk on GitHub](https://github.com/ArtKeyAi/halfdesk)
+
 The AI Suite is in `suite/`: what it does, setup, keys and costs are in [suite/README.md](suite/README.md).
 
 This folder holds what's needed to build it:
