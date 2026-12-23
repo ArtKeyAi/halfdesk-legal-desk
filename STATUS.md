@@ -1,5 +1,11 @@
 # Status
 
+**1.1.2, deadlines and Renewals, 2026-12-23.** Overdue, due soon and upcoming come from the date and today everywhere
+(`78f337d`), so a missed deadline never reads "Due soon". Renewals no longer crashes when it opens before the profile
+has loaded: it called `useProfile()` a second time only once a currency was there, which changed the order of React's
+hooks. It was in 1.1.1 too. Checked: 21 tests pass, `validate` clean, and Renewals opened directly four times on the dev
+page with no error.
+
 **1.1.1, fixes before app 0.1.4, 2026-12-14.** The quick read's governing law stops at the place: the pattern let
 a full stop into the name and ran over the paragraph's end, giving "Delaware. Acme Robotics" on the sample NDA. It now
 reads one paragraph at a time, a full stop ends the name, and joined names stay whole ("England and Wales", "District

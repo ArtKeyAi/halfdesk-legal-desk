@@ -53,7 +53,8 @@ export function Renewals() {
   const digests = useFiles('reminders/*.md', { fields: true }).data ?? [];
   const { window, setWindow } = useDeskState();
   const today = useToday();
-  const currency = /^[A-Z]{3}$/.test(String(useProfile().profile?.currency ?? '')) ? String(useProfile().profile?.currency) : 'USD';
+  const { profile } = useProfile();
+  const currency = /^[A-Z]{3}$/.test(String(profile?.currency ?? '')) ? String(profile?.currency) : 'USD';
   const [shown, setShown] = useState<string | null>(null);
   const [digest, setDigest] = useState(false);
   const [scheduleNote, setScheduleNote] = useState<string | null>(null);

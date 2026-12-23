@@ -3,7 +3,7 @@
 # The demo data (data/, contracts/, compliance/, requests/, reminders/, briefs/, desk/, inbox/) is made up and never ships.
 name: Legal Desk
 description: Your in-house legal desk. Reviews contracts against your playbook, triages NDAs, writes redlines and keeps renewals on time.
-version: 1.1.1
+version: 1.1.2
 author: Halfdesk
 license: Apache-2.0
 minTier: standard
