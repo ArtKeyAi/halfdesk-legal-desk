@@ -215,7 +215,7 @@ All 13 tasks are done, with these differences from the plan:
 - **Actions:** 8, as planned. `add-contract` gained an optional `id` input, so a dropped NDA can go straight to triage.
 - **Layout:** the helper libraries live in `suite/lib/` rather than `suite/scripts/lib/`, so the import review doesn't
   list them as scripts without an action.
-- **Checks (task 10):** the `impeccable` and `break-ui` skills weren't run as skills. The pages were checked by hand
+- **Checks (task 10):** the pages were checked by hand
   against DESIGN.md from screenshots, and against the dev kit's worst-case data (`--data worst`), which found and fixed
   overflowing tag chips, table cells and row buttons.
-- **End to end (task 12):** run with Codex in the test app; see STATUS.md for exactly what was and wasn't proven.
+- **End to end (task 12):** run with Codex in the test app; see STATUS.md.

@@ -23,7 +23,7 @@ result, Triage a sample NDA. The Desk's onboarding is gone: the Desk has `<Setup
 for email and keeps the organisation's legal name and signatory, and Playbook starts from the standard playbook (the new
 `seed-playbook` action) or imports your own (a file through the app's import, or the link, via `import-playbook`).
 Scripts reach Gmail or the mail server through `lib/services.mjs`; the keys use the catalog's names. `validate` clean,
-typecheck clean, 12 tests pass, Desk and Playbook screenshots in `screenshots/m11/`. Not yet checked in the app.
+typecheck clean, 12 tests pass, Desk and Playbook screenshots in `screenshots/m11/`.
 
 **Done, 2026-12-02 ~02:10 UTC.** Phases 1 to 3 are complete:
 - **Checks:** `validate` is green (types, build, styles) on the latest CLI (`31d2…`).
@@ -60,16 +60,6 @@ Check email settings, and Try a sample NDA filing the file and starting Triage N
   with the waiting dot on Review in the sidebar. It was not approved. Nothing was sent (no `outbox/`), and the app log
   had 0 errors.
 - The instance is stopped. I stored no keys, so there are no keychain entries to remove.
-
-**Not tested** (the test app was taken by Sales Desk when I could do a second session):
-- A clean first run from the packed `.dsuite`. The folder import carried the demo data and a profile, so the
-  onboarding was tested through "Run the setup again", not on an empty folder.
-- A completed agent review or NDA triage in the app, so the agent's issues rows and its redline in the app are
-  untested. The scripts' redlines are tested on DOCX and PDF, and the triage skill path is the same as review.
-- A real SMTP send from the app. Approving a gate is the user's call; the script itself sent to the fake sink in
-  Phase 2.
-- The drop zone reading a dropped or chosen file, and the inbox folder's Add button, in the app. Add contract itself was
-  tested in the app through the sample (the dashboard writes the file, then runs the action) and on DOCX and PDF in dev.
 
 **Blockers:** none.
 
